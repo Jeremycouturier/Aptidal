@@ -9,10 +9,10 @@ Aptidal can find the exact libration centers of a resonance chain, follow their 
 - Written in C, with no dependency other than the standard C library
 - Numerical integration of the complete Hamiltonian in heliocentric canonical coordinates with symplectic integrators, namely
   - SABAn integrators, $1 \le n \le 10$ (Laskar & Robutel, 2001)
-  - SABAH1064 integrator
+  - SABAH1064 integrator (Blanes et al, 2013)
 - Coplanar or 3D systems, with an optional rotation to the invariant plane
 - Tides raised by the star on the planets
-- First post-Newtonian order of General Relativity (implemented but not yet verified)
+- First post-Newtonian order of General Relativity
 - A resume file written during long integrations, so they can easily be restarted
 - An averaged model of any resonance chain $p_1 : p_2 : \cdots : p_n$, up to degree 3 in eccentricity, for first-, second- and third-order resonances $p : q$ with $q \le 9$
 - A canonical change of variables adapted to the chain (3-planet angles, co-orbital angles and their conjugated actions), computed and displayed by Aptidal
@@ -21,7 +21,7 @@ Aptidal can find the exact libration centers of a resonance chain, follow their 
 - Fundamental frequencies by frequency analysis, and their diffusion as a chaos indicator (Laskar et al., 1992)
 - Step-by-step examples to reproduce published stability maps
 - Completely open source. All features are available in the public github repository.
-- Runs on Linux.
+- Runs on Linux and MacOS
 
 
 ## Installation
@@ -67,7 +67,7 @@ int main(){
 
 The main functions that can be called from ```main.c``` are
 
-| Function | What it does |
+| Function | Behaviour |
 |---|---|
 | ```SABAn(tau, T, output_step, X, n)``` | Integrates the complete Hamiltonian with a SABAn ($1 \le n \le 10$) for a time ```T``` with a timestep ```tau``` |
 | ```SABAH1064(tau, T, output_step, X)``` | Same with a SABAH1064 integrator |
@@ -171,6 +171,7 @@ Aptidal is used to study three-planet zeroth-order resonances in chains of plane
 - Jérémy Couturier, University of Geneva, <https://jeremycouturier.com>
 
 Aptidal was entirely written in C by a human, from early 2024 to late 2026.
+
 Aptidal is open source and you are encouraged to contribute to it.
 
 
