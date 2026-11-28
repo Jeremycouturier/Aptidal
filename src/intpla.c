@@ -62,7 +62,7 @@ AAAAAAA                   AAAAAAA PPPPPPPPPP                 TTTTTTTTTTT       I
 typ nu_fast = 0.;
 typ nu_reso = 0.;
 typ avgs[1 + 4*how_many_planet];
-typ D = 1.; //To be replaced by actual value
+typ D;
 typ amp;
 
 
@@ -675,7 +675,7 @@ void exp_tau_LHt(typ * X_cart, typ tau, int planet){
 
       /******** Modifies the speeds and spins due to tides  ********/
       /******** Tides are dissipative, a RK1 is enough      ********/
-      /******** Speeds in Couturier et al. (2026), Appendix ********/
+      /******** Speeds in Couturier et al. (2027), Appendix ********/
       /******** B.2.3 are heliocentric. Here, we use the    ********/
       /******** barycentric speed with a factor m/beta,     ********/
       /******** yielding an unimportant O(epsilon) error    ********/
@@ -2260,18 +2260,16 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
 }
 
 
-void get_frequencies(typ tau, typ T, typ * X_old, int n){
+typ get_frequencies(typ tau, typ T, typ * X_old, int n){
 
       /******** Same as above but calculates the fast frequencies with a NAFF ********/
       /******** method (Laskar, Froeschlé, Celletti, 1992).                   ********/
-      
-      /* To be generalized to more complicated chains later */
       
       #if _3D_bool
       fprintf(stderr, "\nError: _3D_bool must be 0 when calling function get_frequencies.\n");  abort();
       #endif
       
-      int i;
+      int i, k;
       long int N_step, iter;
       typ X_cart  [4*how_many_planet + 1];
       typ X_buff  [4*how_many_planet + 1];
@@ -2283,6 +2281,40 @@ void get_frequencies(typ tau, typ T, typ * X_old, int n){
       typ sum_tj_2, sum_phi2j_tj, sum_phi3j_tj, phi20, phi30, t;
       typ c1, c2, c3, c4, d1, d2, d3;
       typ alkhqp[7];
+      
+      /******** Angles whose amplitude is tracked: all 3-planet and co-orbital angles, or all sigma angles if there are no 3-planet or co-orbital angles ********/
+      int how_many_tracked = how_many_dof ? how_many_dof : how_many_planet;
+      int tracked[how_many_tracked + 1]; //Indexes in X_new of the angles whose amplitude is tracked
+      typ max_global[how_many_tracked + 1];
+      typ min_global[how_many_tracked + 1];
+      typ max_over_Tfast[how_many_tracked + 1];
+      typ min_over_Tfast[how_many_tracked + 1];
+      typ amplitude_over_Tfast[how_many_tracked + 1];
+      typ n_a, n_b, Tfast_est, Tfast;
+      int s_b = subchain[how_many_resonant], s_a = subchain[how_many_resonant - 1];
+      n_b = G*G*m0*m0*m0*masses[s_b]*masses[s_b]*masses[s_b]/((m0 + masses[s_b])*X_old[4*s_b - 1]*X_old[4*s_b - 1]*X_old[4*s_b - 1]);
+      if (how_many_resonant == 1){ //Lone co-orbitals.
+            Tfast_est = 2.*M_PI/n_b;
+      }
+      else{
+            n_a       = G*G*m0*m0*m0*masses[s_a]*masses[s_a]*masses[s_a]/((m0 + masses[s_a])*X_old[4*s_a - 1]*X_old[4*s_a - 1]*X_old[4*s_a - 1]);
+            Tfast_est = D*2.*M_PI/(n_a - n_b);
+      }
+      if (how_many_dof){
+            for (i = 1; i <= how_many_tracked; i ++){
+                  tracked[i] = 4*dof[i] - 3; //phi_dof[i]
+            }
+      }
+      else{ //No 3-planet and no co-orbital angle (e.g. a 2-planet resonance)
+            for (i = 1; i <= how_many_tracked; i ++){
+                  tracked[i] = 4*i - 2;      //sigma_i
+            }
+      }
+      
+      /******** Initializing amplitude tracking variables ********/
+      for (i = 1; i <= how_many_tracked; i ++){
+            max_global[i] = -1.e300;  max_over_Tfast[i] = -1.e300;  min_global[i] = 1.e300;  min_over_Tfast[i] = 1.e300;  amplitude_over_Tfast[i] = 0.;
+      }
       
       /******** Initializing constants ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.;  d1 = 0.;  d2 = 0.;  d3 = 0.;
@@ -2318,6 +2350,7 @@ void get_frequencies(typ tau, typ T, typ * X_old, int n){
             fprintf(stderr, "\nError: Could not allocate memory for arrays in function get_frequencies.\n");
             abort();
       }
+      k = (int) (Tfast_est/tau); //Number of timestep that fit into Tfast_est
       for (iter = -N_step + 1; iter <= N_step; iter ++){
             /******** For the first iteration only ********/
             if (iter == -N_step + 1){
@@ -2325,6 +2358,14 @@ void get_frequencies(typ tau, typ T, typ * X_old, int n){
                   old2new(X_old, X_new, X_uv);
                   phi3[0] = X_uv[4*subchain[how_many_resonant]     - 3];
                   phi2[0] = how_many_resonant == 1 ? phi3[0] : X_uv[4*subchain[how_many_resonant - 1] - 3];
+                  /******** Amplitude tracking ********/
+                  for (i = 1; i <= how_many_tracked; i ++){
+                        if (X_new[tracked[i]] > max_global[i])    {max_global[i]     = X_new[tracked[i]];}
+                        if (X_new[tracked[i]] < min_global[i])    {min_global[i]     = X_new[tracked[i]];}
+                        if (X_new[tracked[i]] > max_over_Tfast[i]){max_over_Tfast[i] = X_new[tracked[i]];}
+                        if (X_new[tracked[i]] < min_over_Tfast[i]){min_over_Tfast[i] = X_new[tracked[i]];}
+                        if (max_over_Tfast[i] - min_over_Tfast[i] > amplitude_over_Tfast[i]){amplitude_over_Tfast[i] = max_over_Tfast[i] - min_over_Tfast[i];}
+                  }
                   /******** Step exp(c1*tau*L_A) ********/
                   for (i = 1; i <= how_many_planet; i ++){
                         mu = G*(m0 + masses[i]);
@@ -2423,6 +2464,20 @@ void get_frequencies(typ tau, typ T, typ * X_old, int n){
             /******** Computing phi2(t) and phi3(t) ********/
             phi3[iter + N_step] = X_uv[4*subchain[how_many_resonant]     - 3];
             phi2[iter + N_step] = how_many_resonant == 1 ? phi3[iter + N_step] : X_uv[4*subchain[how_many_resonant - 1] - 3];
+            
+            /******** Amplitude tracking ********/
+            for (i = 1; i <= how_many_tracked; i ++){
+                  if (X_new[tracked[i]] > max_global[i])    {max_global[i]     = X_new[tracked[i]];}
+                  if (X_new[tracked[i]] < min_global[i])    {min_global[i]     = X_new[tracked[i]];}
+                  if ((iter + N_step)%k){
+                        if (X_new[tracked[i]] > max_over_Tfast[i]){max_over_Tfast[i] = X_new[tracked[i]];}
+                        if (X_new[tracked[i]] < min_over_Tfast[i]){min_over_Tfast[i] = X_new[tracked[i]];}
+                        if (max_over_Tfast[i] - min_over_Tfast[i] > amplitude_over_Tfast[i]){amplitude_over_Tfast[i] = max_over_Tfast[i] - min_over_Tfast[i];}
+                  }
+                  else{
+                        max_over_Tfast[i] = X_new[tracked[i]];  min_over_Tfast[i] = X_new[tracked[i]];
+                  }
+            }
       }
 
       
@@ -2444,12 +2499,42 @@ void get_frequencies(typ tau, typ T, typ * X_old, int n){
             nu_reso = sum_phi3j_tj/sum_tj_2;
       }
       
+      
+      /******** Checking that Tfast_est is good enough ********/
+      Tfast = D*2.*M_PI/nu_fast;
+      if (fabs(Tfast - Tfast_est)/fabs(Tfast) > .01){
+            fprintf(stderr, "\nWarning: Error on Tfast_est is %.8g%% in function get_frequencies. The tracked amplitudes could be wrong.\n", 100.*fabs(Tfast - Tfast_est)/fabs(Tfast));
+      }
+      
       free(phi2); phi2 = NULL;
       free(phi3); phi3 = NULL;
+      
+      /******** If a tracked angle other than a sigma is circulating, the max global amplitude is returned. Otherwise, the max amplitude due to slow terms is returned. ********/
+      typ to_be_returned = 0.;
+      if (how_many_dof){
+            for (i = 1; i <= how_many_tracked; i ++){
+                  if (max_global[i] - min_global[i] - amplitude_over_Tfast[i] > to_be_returned){
+                        to_be_returned = max_global[i] - min_global[i] - amplitude_over_Tfast[i];
+                  }
+                  if (max_global[i] - min_global[i] > 2*M_PI && max_global[i] - min_global[i] > to_be_returned){
+                        to_be_returned = max_global[i] - min_global[i];
+                  }
+            }
+      }
+      else{ //Only sigma angles
+            typ amp_e;
+            for (i = 1; i <= how_many_tracked; i ++){
+                  amp_e = (max_global[i] - min_global[i] - amplitude_over_Tfast[i])*sqrt(X_uv[tracked[i]]*X_uv[tracked[i]] + X_uv[tracked[i] + 2]*X_uv[tracked[i] + 2]);
+                  if (amp_e > to_be_returned){
+                        to_be_returned = amp_e;
+                  }
+            }
+      }
+      return to_be_returned;
 }
 
 
-typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_old, int n, int how_many_harmonics){
+typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_old, int n, int how_many_harmonics, int friction){
 
       /******** Same as above but computes and stores the average and the  ********/
       /******** amplitude of the fast terms instead of writing to file.    ********/
@@ -2458,18 +2543,13 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       /******** step is tau/2 to use a Simpson 3pt method to compute       ********/
       /******** integrals. Fills X_uv with (phi_j, v_j; Phi_j, u_j) eva-   ********/
       /******** luated at t = 0 with fast terms and average only.          ********/
-      /******** The amplitude due to slow terms of a relevant quantity is  ********/
-      /******** returned. If the chain has Laplace angle(s), the innermost ********/
-      /******** one is considered. Otherwise, if it has co-orbital angles  ********/
-      /******** the innermost one is considered. Otherwise, the innermost  ********/
-      /******** angle sigma is considered. The amplitude over the entire   ********/
-      /******** integration of that quantity, minus the amplitude over a   ********/
-      /******** short period, is returned. If the quantity is a sigma, it  ********/
-      /******** is multiplied by the associated eccentricity. The returned ********/
-      /******** value of this function converges to zero as the system     ********/
-      /******** converges towards the libration center.                    ********/
-
-      /* To be generalized to more complicated chains later */
+      /******** The largest amplitude due to slow terms of a 3-planet      ********/
+      /******** angle or co-orbital angle is returned. If the chain has    ********/
+      /******** none, the largest amplitude due to slow terms of e*sigma   ********/
+      /******** is considered. The amplitude due to slow terms is the      ********/
+      /******** amplitude over the entire integration, minus the amplitude ********/
+      /******** over a short period. The returned value converges to zero  ********/
+      /******** as the system converges towards a libration center.        ********/
 
       #if _3D_bool
       fprintf(stderr, "\nError: _3D_bool must be 0 when calling function UnaveragedSABAn_NAFF. Libration centers can only be found in the planar case.\n");  abort();
@@ -2479,18 +2559,20 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             fprintf(stderr, "\nError: Libration centers can only be found for chains without secular planets.\n");  abort();
       }
 
-      int i, j, k, l;
+      int i, j;
       long int N_step, iter;
       int N = how_many_planet;
       typ X_cart[4*N + 1];
       typ X_buff[4*N + 1];
       typ X_new [4*N + 1];
+      typ X_uv_f[4*N + 1];
       typ X_uv_0[4*N + 1]; //Left   of the segment
       typ X_uv_1[4*N + 1]; //Middle of the segment
       typ X_uv_2[4*N + 1]; //Right  of the segment
       typ lbdOld[  N + 1];
       typ   gOld[  N + 1];
-      long double As[(1 + how_many_harmonics)*(1 + 4*N)]; //Index j*(1 + 4*N) + 4*i - 3 (resp. -2, -1, -0) contains amplitude A_j of phi_i (resp. v_i, Phi_i, u_i)
+      typ phiOld[  N + 1];
+      typ K     [  N + 1];
       typ a, e, vp, M, mu, E, beta, lbd, g, Tfast;
       typ facto   [11] = {1., 1., 2., 6., 24., 120., 720., 5040., 40320., 362880., 3628800.};
       typ two_to_p[6]  = {1., 2., 4., 8., 16., 32.};
@@ -2499,16 +2581,18 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       typ alkhqp[7];
       const long double twopiL = 6.2831853071795864769252867665590057683943L;
       long double nuL;
-      typ max_global, min_global, max_over_Tfast, min_over_Tfast, amplitude_over_Tfast;
-      
-      /******** Initializing amplitude tracking variables ********/
-      max_global = -1.e300;  max_over_Tfast = -1.e300;  min_global = 1.e300;  min_over_Tfast = 1.e300;  amplitude_over_Tfast = 0.;  l = subchain[0];
       
       /******** Getting the fast frequencies ********/
       for (i = 1; i <= how_many_planet; i ++){
             X_buff[4*i - 3] = X_old[4*i - 3];  X_buff[4*i - 2] = X_old[4*i - 2];  X_buff[4*i - 1] = X_old[4*i - 1];  X_buff[4*i] = X_old[4*i];
       }
-      get_frequencies(tau, T, X_buff, n);
+      typ to_be_returned = get_frequencies(tau, T, X_buff, n);
+      if (how_many_dof && to_be_returned > (friction ? 2.*M_PI : M_PI*dissipation_amp/180.)){ //Large amplitude or circulation of a 3-planet or co-orbital angle. No filtering on circulation
+            if (!friction){
+                  return to_be_returned; //LibrationCenterFind recalls with dissipation
+            }
+            how_many_harmonics = 0; //Damped pass: only its end state is used
+      }
       nuL = (long double) nu_fast/(long double) D;
       
       /******** Choosing an integration time that is a multiple of the short period ********/
@@ -2518,9 +2602,9 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       N_step  = (long int) ceil(T/tau);
       N_step += N_step % 2 == 0 ? 0 : 1;
       tau = T/((typ) N_step);
-      k = (int) (Tfast/tau); //Number of timestep that fit into Tfast
       
       /******** Initializing arrays As and as *********/
+      long double As[(1 + how_many_harmonics)*(1 + 4*N)]; //Index j*(1 + 4*N) + 4*i - 3 (resp. -2, -1, -0) contains amplitude A_j of phi_i (resp. v_i, Phi_i, u_i)
       for (i = 0; i < (1 + how_many_harmonics)*(1 + 4*N); i ++){
             As[i] = 0.; //Initializing As
       }
@@ -2568,12 +2652,17 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             if (iter == -N_step + 1){
                   /******** Initializing X_uv_0 ********/
                   old2new(X_old, X_new, X_uv_0);
-                  /******** Amplitude tracking ********/
-                  if (X_new[l] > max_global)    {max_global     = X_new[l];}
-                  if (X_new[l] < min_global)    {min_global     = X_new[l];}
-                  if (X_new[l] > max_over_Tfast){max_over_Tfast = X_new[l];}
-                  if (X_new[l] < min_over_Tfast){min_over_Tfast = X_new[l];}
-                  if (max_over_Tfast - min_over_Tfast > amplitude_over_Tfast){amplitude_over_Tfast = max_over_Tfast - min_over_Tfast;}
+                  /******** Initializing phiOld and K ********/
+                  if (friction){
+                        for (i = 1; i <= how_many_dof; i ++){
+                              phiOld[i] = X_uv_0[4*dof[i] - 3];
+                              K[i]      = 0.;
+                              for (j = 1; j <= N; j ++){ //Eq. (12) of Couturier et al. (2027)
+                                    a     = X_old[4*j - 1]*X_old[4*j - 1]*(m0 + masses[j])/(G*m0*m0*masses[j]*masses[j]);
+                                    K[i] += Transformation[dof[i]][j]*Transformation[dof[i]][j]/(masses[j]*a*a); //n_j/Lbd_j = 1/(m_j*a_j^2). Only three non-zero terms
+                              }
+                        }
+                  }
                   /******** Step exp(c1*tau*L_A) ********/
                   for (i = 1; i <= how_many_planet; i ++){
                         mu = G*(m0 + masses[i]);
@@ -2648,7 +2737,7 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             for (i = 1; i <= N; i ++){
                   X_buff[4*i - 3] = X_cart[4*i - 3];  X_buff[4*i - 2] = X_cart[4*i - 2];  X_buff[4*i - 1] = X_cart[4*i - 1];  X_buff[4*i] = X_cart[4*i];
             }
-            for (i = 1; i <= N; i ++){
+            for (i = 1; i <= N; i ++){ // Step exp(-c1*tau*L_A) on the buffer
                   mu = G*(m0 + masses[i]);
                   kepsaut(X_buff + 4*i - 4, mu, -c1*tau);
             }
@@ -2665,19 +2754,26 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
                   X_old[4*i]     = X_old[4*i - 1]*(1. - sqrt(1. - e*e));
                   lbdOld[i]      = lbd;  gOld[i] = g;
             }
+            if (friction){ //Dissipative force on (Phi, phi) dof in case of circulation
+                  old2new(X_old, X_new, X_uv_f);
+                  for (i = 1; i <= how_many_dof; i ++){
+                        X_uv_f[4*dof[i] - 1] += 2.*M_PI/(3.*K[i]*T)*(X_uv_f[4*dof[i] - 3] - phiOld[i]);
+                        phiOld[i] = X_uv_f[4*dof[i] - 3];
+                  }
+                  new2old(X_old, X_new, X_uv_f);
+                  for (i = 1; i <= N; i ++){ //Updating X_cart. Only Lbd_j has changed
+                        mu = G*(m0 + masses[i]);
+                        a  = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
+                        e  = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+                        vp = -X_old[4*i - 2];
+                        M  =  X_old[4*i - 3] - vp;
+                        E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+                        ell2cart(a, e, 0., E, vp, 0., mu, X_cart + 4*i - 4);
+                        kepsaut(X_cart + 4*i - 4, mu, c1*tau); // Step exp(c1*tau*L_A) needed
+                  }
+            }
             if (iter % 2 == 0){
                   old2new(X_old, X_new, X_uv_2);
-                  /******** Amplitude tracking ********/
-                  if (X_new[l] > max_global)    {max_global     = X_new[l];}
-                  if (X_new[l] < min_global)    {min_global     = X_new[l];}
-                  if ((iter + N_step)%k){
-                        if (X_new[l] > max_over_Tfast){max_over_Tfast = X_new[l];}
-                        if (X_new[l] < min_over_Tfast){min_over_Tfast = X_new[l];}
-                        if (max_over_Tfast - min_over_Tfast > amplitude_over_Tfast){amplitude_over_Tfast = max_over_Tfast - min_over_Tfast;}
-                  }
-                  else{
-                        max_over_Tfast = X_new[l];  min_over_Tfast = X_new[l];
-                  }
                   /******** Accumulating the Fourier coefficients ********/
                   t0 = tau * (typ) (iter - 2);
                   t1 = tau * (typ) (iter - 1);
@@ -2704,17 +2800,6 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             }
             else{
                   old2new(X_old, X_new, X_uv_1);
-                  /******** Amplitude tracking ********/
-                  if (X_new[l] > max_global)    {max_global     = X_new[l];}
-                  if (X_new[l] < min_global)    {min_global     = X_new[l];}
-                  if ((iter + N_step)%k){
-                        if (X_new[l] > max_over_Tfast){max_over_Tfast = X_new[l];}
-                        if (X_new[l] < min_over_Tfast){min_over_Tfast = X_new[l];}
-                        if (max_over_Tfast - min_over_Tfast > amplitude_over_Tfast){amplitude_over_Tfast = max_over_Tfast - min_over_Tfast;}
-                  }
-                  else{
-                        max_over_Tfast = X_new[l];  min_over_Tfast = X_new[l];
-                  }
             }
       }
       
@@ -2732,10 +2817,7 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             }
       }
       
-      if ((l + 2) % Nd == 0){ //If the tracked angle is a sigma angle
-            return (max_global - min_global - amplitude_over_Tfast)*sqrt(X_uv[l]*X_uv[l] + X_uv[l + 2]*X_uv[l + 2]);
-      }
-      return max_global - min_global - amplitude_over_Tfast;
+      return to_be_returned;
 }
 
 
@@ -2751,6 +2833,8 @@ void Renormalization(typ * X_old){
       for (i = 1; i <= how_many_planet; i ++){
             X_old[4*i - 1] /= Lbd_renorm;
             X_old[4*i]     /= Lbd_renorm;
+            X_old_t0[4*i - 1] /= Lbd_renorm;  X_new_t0[4*i - 1] /= Lbd_renorm;  X_uv_t0[4*i - 1] /= Lbd_renorm;
+            X_old_t0[4*i]     /= Lbd_renorm;  X_new_t0[4*i]     /= Lbd_renorm;  X_uv_t0[4*i]     /= sqrt(Lbd_renorm);  X_uv_t0[4*i - 2] /= sqrt(Lbd_renorm);
       }
 }
 
@@ -2834,171 +2918,20 @@ void ConstantParameter(typ * X_new, typ * X_uv){
 }
 
 
-#if 0
-void LibrationCenterFind(typ * X_old, int precision){
-
-      /******** Finds a libration center of the complete Hamiltonian by iteratively ********/
-      /******** integrating and keeping only the average and fast frequency.        ********/
-      /******** precision = {0, 1, 2} -> {low, medium, high} precision.             ********/
-      
-      #if _3D_bool
-      fprintf(stderr, "\nError: _3D_bool must be 0 when calling function LibrationCenterFind.\n");  abort();
-      #endif
-
-      int i, j, went2fixedPoint, noProgress;
-      int fast = subchain[how_many_resonant - 1];
-      int slow = subchain[how_many_resonant];
-      typ amplitude = 1.;
-      typ oldAmplitude, mean_e, P;
-      typ X_buff[4*how_many_planet + 1];
-      typ X_new [4*how_many_planet + 1];
-      typ X_uv  [4*how_many_planet + 1];
-      typ xvXu  [4*how_many_planet + 1];
-      typ n     [  how_many_planet + 1];
-      typ tau = .0625;
-      
-      typ dt[3] = {2., 1., 1.};             //Timestep in units of tau
-      //typ T [3] = {3000., 4500., 6500.};   //Integration time
-      typ T [3] = {32000., 64000., 128000.};   //Integration time
-      //typ T [3] = {30000., 35000., 40000.};   //Integration time
-      //typ T [3] = {80000., 35000., 40000.};   //Integration time
-      int Hf[3] = {2, 2, 5};               //order of Hanning filter
-      int Hr[3] = {15, 45, 55};            //Number of harmonics
-      //int Hr[3] = {40, 145, 175};            //Number of harmonics
-      int Sn[3] = {1, 2, 4};               //Order of the SABA integrator
-      //int Hr[3] = {50, 145, 175};            //Number of harmonics
-      typ AR[3] = {0.5e-2, 2.e-4, 3.e-10}; //Required value for the amplitude
-      //typ AR[3] = {2.0e-2, 0.5e-4, 2.e-6}; //Required value for the amplitude
-      
-      /******** Obtaining the average value of the eccentricity in order to adapt the required amplitude for convergence ********/
-      mean_e = 0.;
-      for (i = 1; i <= how_many_planet; i ++){
-            mean_e += sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
-      }
-      mean_e /= (typ) how_many_planet;
-      mean_e  = max(1.e-5, mean_e);
-      AR[0] *= mean_e;  AR[1] *= mean_e;  AR[2] *= mean_e;
-      
-      /******** Getting the frequencies ********/
-      /*if (nu_reso == 0. || nu_fast == 0.){
-            for (i = 1; i <= how_many_planet; i ++){
-                  X_buff[4*i - 3] = X_old[4*i - 3];  X_buff[4*i - 2] = X_old[4*i - 2];  X_buff[4*i - 1] = X_old[4*i - 1];  X_buff[4*i] = X_old[4*i];
-            }
-            get_frequencies(tau*dt[precision], T[precision], X_buff, Sn[precision]);
-      }*/
-      
-      /******** Adapting the length of the integration according to the largest fundamental period ********/
-      /*P    = max(fabs(2.*M_PI/nu_reso), fabs(2.*M_PI/nu_fast));
-      if (mean_e > .005){
-            T[0] = 4.*P;   T[1] = 8.*P;   T[2] = 16.*P;
-      }
-      else if (mean_e > .003){
-            T[0] = 8.*P;   T[1] = 16.*P;  T[2] = 32.*P;
-      }
-      else if (mean_e > .001){
-            T[0] = 16.*P;  T[1] = 32.*P;  T[2] = 64.*P;
-      }
-      else{
-            T[0] = 32.*P;  T[1] = 64.*P;  T[2] = 128.*P;
-      }*/
-      
-      
-      if (precision < 0 || precision > 2){
-            fprintf(stderr, "\nError: The integer precision must be 0, 1 or 2 in function LibrationCenterFind\n");
-            abort();
-      }
-      
-      /******** To be removed ********/
-      /*typ dt[4] = {2., 1., 0.5, 0.5};            //Timestep in units of tau
-      typ T [4] = {3000., 4500., 4500., 5500.};  //Integration time
-      int Hf[4] = {2, 2, 5, 5};                  //order of Hanning filter
-      int Hr[4] = {15, 25, 50, 80};              //Number of harmonics
-      int Sn[4] = {1, 1, 1, 1};                  //Order of the SABA integrator*/
-      
-      
-      printf("-------------------------------------------------------------------------------------------\n\n");
-      printf("Starting the search for a libration center from this point :\n\n");
-      PointPrint(X_old, 0);
-
-      /******** Converging towards a libration center ********/
-      j = 1;  oldAmplitude = 1.e300;  went2fixedPoint = 0;  noProgress = 0;
-      while (amplitude > AR[precision]){
-            amplitude = UnaveragedSABAn_NAFF(tau*dt[precision], T[precision], Hf[precision], xvXu, X_old, Sn[precision], Hr[precision] + 10*(how_many_planet - 2));
-            ConstantParameter(X_new, xvXu);
-            for (i = 1; i <= how_many_planet; i ++){
-                  X_uv[4*i - 3] = xvXu[4*i - 3];
-                  X_uv[4*i - 2] = xvXu[4*i - 2];
-                  X_uv[4*i - 1] = xvXu[4*i - 1];
-                  X_uv[4*i]     = xvXu[4*i];
-            }
-            new2old(X_old, X_new, X_uv);
-            
-            /******** To be removed ********/
-            //UnaveragedSABAn(tau/2., 30000., 20, X_old, 5);
-            //new2old(X_old, X_new, X_uv);
-            
-            if (amplitude > AR[precision]){
-                  PointPrint(X_old, j);
-                  get_averaged_n(n);
-                  printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_%d/nu_%d = %.16g\n", fast, fast, nu_fast, slow, slow, nu_reso, fast, slow, nu_fast/nu_reso);
-                  for (i = 1; i < how_many_planet; i ++){
-                        printf("n_%d/n_%d = %.8g", i, i + 1, n[i]/n[i + 1]);
-                        if (i < how_many_planet - 1){printf(", ");} else{printf("\n");}
-                  }
-                  printf("Amplitude = %.16g, required = %.13g\n\n", amplitude, AR[precision]);
-            }
-            j ++;
-            if (amplitude > 0.9*oldAmplitude && amplitude < 1.4*oldAmplitude){
-                  if (noProgress < 1){
-                        noProgress ++;
-                  }
-                  else{
-                        Hr[precision] += 10;
-                        T [precision] *= 2.;
-                        noProgress     = 0;
-                        printf("Increasing integration time and number of harmonics.\n\n");
-                  }
-            }
-            if (j > 32 && !went2fixedPoint ){
-                  printf("Cannot converge. Starting back from a fixed point.\n");
-                  EquilibriumFind(X_old, precision);
-                  went2fixedPoint = 1;
-            }
-            if (j > 64){
-                  fprintf(stderr, "\nError: Cannot converge in function LibrationCenterFind.\n");
-                  abort();
-            }
-            oldAmplitude = amplitude;
-      }
-      Renormalization(X_old);
-      PointPrint(X_old, j - 1);
-      get_averaged_n(n);
-      printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_%d/nu_%d = %.16g\n", fast, fast, nu_fast, slow, slow, nu_reso, fast, slow, nu_fast/nu_reso);
-      for (i = 1; i < how_many_planet; i ++){
-            printf("n_%d/n_%d = %.8g", i, i + 1, n[i]/n[i + 1]);
-            if (i < how_many_planet - 1){printf(", ");} else{printf("\n");}
-      }
-      printf("Amplitude = %.16g, required = %.13g\n\n", amplitude, AR[precision]);
-      /******** To be removed ********/
-      //SABAn(2.*tau, 50000., 4, X_old, 5);
-      //new2old(X_old, X_new, X_uv);
-}
-#endif
-
-
 void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ epsilon){
 
-      /******** Iterates UnaveragedSABAn_NAFF until convergence to a libration center.  ********/
-      /******** epsilon is the maximum allowed amplitude (in degrees) due to the slow   ********/
-      /******** terms in a relevant angle (see doc of UnaveragedSABAn_NAFF) to consider ********/
-      /******** that the algorithm has converged. Integrates with a SABA_N from [-T, T] ********/
-      /******** with a timestep tau. Hf is the order of the Hanning filter. Hr is the   ********/
-      /******** number of harmonics. If the Laplace or co-orbital angles circulate with ********/
-      /******** the input point, convergence is unlikely to occur. The sigma angles can ********/
-      /******** safely circulate. Convergence can also be prevented if T, Hr, or epsilon********/
-      /******** are too small, or if tau is too large. tau > 0.1 is discouraged.        ********/
+      /******** Iterates UnaveragedSABAn_NAFF until convergence to a libration center.   ********/
+      /******** epsilon is the maximum allowed amplitude (in degrees) due to slow terms  ********/
+      /******** in the tracked angles (see doc of UnaveragedSABAn_NAFF) to consider that ********/
+      /******** the algorithm has converged. Integrates with a SABA_N from [-T, T] with  ********/
+      /******** a timestep tau. Hf is the order of the Hanning filter. Hr is the number  ********/
+      /******** of harmonics. If 3-planet or co-orbital angles circulate, convergence    ********/
+      /******** is nearly impossible. Arbitrary dissipation on (Phi, phi) dof is then    ********/
+      /******** introduced to try to achieve libration. The sigma angles can safely      ********/
+      /******** circulate. Convergence can also be prevented if T, Hr, or epsilon are    ********/
+      /******** too small, or if tau is too large. tau > 0.1 is discouraged.             ********/
 
-      int i, iter, k_slow, k_div, ignore;
+      int i, iter, k_slow, k_div, ignore, damped = 0, k_damp = 0, unfiltered = 1, friction;
       int fast = subchain[how_many_resonant - 1];
       int slow = subchain[how_many_resonant];
       typ amplitude = 1.e300;
@@ -3034,41 +2967,64 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
       iter = 0;  k_slow = 0;  k_div = 0;
       
       while(180.*amplitude/M_PI > epsilon){
+            for (i = 1; i <= how_many_planet; i ++){
+                  X_old[4*i - 3] = fmod(X_old[4*i - 3], 2.*M_PI);
+                  X_old[4*i - 2] = fmod(X_old[4*i - 2], 2.*M_PI);
+            }
             ignore = 0;
             T  = min(1000000.*T_in, T); //Capping T to about 10^6 inner periods
-            Hr = min(300, Hr);
+            Hr = min(300*(int) D, Hr);  //Capping T to 300D harmonics
             /******** Going towards a libration center ********/
             old2new(X_old, X_new, X_uv);
-            amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_old, N, Hr);
-            if (!iter){ //Setting the amplitude of the first point. Used by LibrationCenterFollow
-                  amp = amplitude;
+            friction  = damped;
+            amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_old, N, Hr, friction);
+            if (!iter && !k_damp){ //Setting the amplitude of the first point. Used by LibrationCenterFollow
+                  amp = min(2.*M_PI, amplitude);
             }
-            if (old_amplitude < 2.*amplitude && old_amplitude >= amplitude && k_slow < 8){ //Slow convergence. Is often due to too little harmonics, or a window being too small.
-                  T  *= sqrt(2.);
-                  Hr += 10;
-                  k_slow ++;
-                  printf("\nSlow convergence detected. Switching to T = %.16g and %d harmonics.\n", T, Hr);
-            }
-            if (old_amplitude < amplitude && k_div < 4){ //Divergence detected. Increasing T and Hr and ignoring last point.
-                  T  *= 2.;
-                  Hr += 20;
-                  ignore = 1;
-                  k_div ++;
-                  for (i = 1; i <= 4*how_many_planet; i ++){
-                        X_old[i] = X_buff[i]; //Undoing last iteration.
+            if (amplitude > (friction ? 2.*M_PI : M_PI*dissipation_amp/180.) && how_many_dof){
+                  if (k_damp == 16){
+                        fprintf(stderr, "\nError: The amplitude of a 3-planet angle or co-orbital angle remains above %.8g° despite the dissipation. Aborting.\n", dissipation_amp);
+                        abort();
                   }
-                  old_amplitude = 1.e300;
-                  printf("\nDivergence detected. Switching to T = %.16g and %d harmonics and undoing last iteration.\n", T, Hr);
+                  if (!damped){ //X_old was left untouched by UnaveragedSABAn_NAFF
+                        printf("\nAmplitude = %.8g above %.8g or circulation. Restarting from the same point with dissipation on (Phi, phi) degrees of freedom.\n", 180.*amplitude/M_PI, dissipation_amp);
+                  }
+                  else{ //X_old is the end state of the damped integration
+                        printf("\nAmplitude = %.8g above %.8g or circulation. Continuing with dissipation from the end of the damped integration.\n", 180.*amplitude/M_PI, dissipation_amp);
+                  }
+                  damped = 1;  k_damp ++;  ignore = 1;  unfiltered = 1;
             }
-            if (amplitude > 2.*M_PI && (subchain[0] + 2) % Nd != 0){ //Circulation
-                  fprintf(stderr, "\nError: The relevant angle is circulating. Aborting.\n");
-                  abort();
+            else if (damped){ //Filtered iteration with dissipation, from input in libration. Output is kept
+                  if (amplitude < M_PI*dissipation_amp/180. && !unfiltered){
+                        printf("\nAmplitude below %.8g with dissipation from a filtered point. Removing the dissipation.\n", dissipation_amp);
+                        damped = 0;
+                  }
+            }
+            else{
+                  if (old_amplitude < 2.*amplitude && old_amplitude >= amplitude && k_slow < 8){ //Slow convergence
+                        T  *= sqrt(2.);
+                        Hr += 10;
+                        k_slow ++;
+                        printf("\nSlow convergence detected. Switching to T = %.16g and %d harmonics.\n", T, Hr);
+                  }
+                  if (old_amplitude < amplitude && k_div < 4){ //Small divergence
+                        T  *= 2.;
+                        Hr += 20;
+                        ignore = 1;
+                        k_div ++;
+                        for (i = 1; i <= 4*how_many_planet; i ++){
+                              X_old[i] = X_buff[i]; //Undoing last iteration.
+                        }
+                        old_amplitude = 1.e300;
+                        printf("\nDivergence detected. Switching to T = %.16g and %d harmonics and undoing last iteration.\n", T, Hr);
+                        }
             }
             if (!ignore){
                   for (i = 1; i <= 4*how_many_planet; i ++){
                         X_buff[i] = X_old[i]; //Used to undo an iteration in case of divergence.
                   }
-                  old_amplitude = amplitude;
+                  old_amplitude = friction ? 1.e300 : amplitude;
+                  unfiltered    = 0;
                   ConstantParameter(X_new, xvXu);
                   for (i = 1; i <= how_many_planet; i ++){
                         X_uv[4*i - 3] = xvXu[4*i - 3];
@@ -3080,7 +3036,7 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
                   
                   printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_fast = nu_%d/%d = %.16g, nu_fast/nu_%d = %.16g\n",
                   fast, fast, nu_fast, slow, slow, nu_reso, fast, (int) D, nu_fast/D, slow, nu_fast/D/nu_reso);
-                  printf("Amplitude due to slow terms in relevant angle = %.16g°\n", 180.*amplitude/M_PI);
+                  printf("Largest amplitude due to slow terms in tracked angles = %.16g°\n", 180.*amplitude/M_PI);
                   iter ++;
                   printf("\nThe new point is :\n");
                   PointPrint(X_old, iter);
@@ -3104,10 +3060,10 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
       for (i = 1; i <= Nd*how_many_planet; i ++){
             X_buff[i] = X_old[i];
       }
-      amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_buff, N, 0); //No harmonics needed. Merely to know the amplitude after the last iteration
+      amplitude = get_frequencies(tau, T, X_buff, N); //To know the amplitude after the last iteration
       printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_fast = nu_%d/%d = %.16g, nu_fast/nu_%d = %.16g\n",
       fast, fast, nu_fast, slow, slow, nu_reso, fast, (int) D, nu_fast/D, slow, nu_fast/D/nu_reso);
-      printf("Final amplitude due to slow terms in relevant angle = %.16g°\n", 180.*amplitude/M_PI);
+      printf("Largest final amplitude due to slow terms in tracked angles = %.16g°\n", 180.*amplitude/M_PI);
 }
 
 
@@ -3142,7 +3098,7 @@ void LibrationCenterNAFF(typ * X_old, typ tau, typ T, int Hf, int N, int Hr){
 
       /******** Going towards a libration center ********/
       old2new(X_old, X_new, X_uv);
-      amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_old, N, Hr);      
+      amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_old, N, Hr, 0);      
       ConstantParameter(X_new, xvXu);
       for (i = 1; i <= how_many_planet; i ++){
             X_uv[4*i - 3] = xvXu[4*i - 3];
@@ -3286,12 +3242,12 @@ void LibrationCenterFollow(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, t
             else{
                   dG_old = dG;
                   dG    *= dnInJ/(nInJ - nInJ_old);
-                  if (amp*fabs(dG/dG_old) > M_PI/6.){
+                  if (amp*fabs(dG/dG_old) > M_PI*follow_amp/180.){
                         if (dG*dG_old > 0.){
-                              dG = dG_old*(M_PI/6.)/amp;
+                              dG = dG_old*(M_PI*follow_amp/180.)/amp;
                         }
                         else {
-                              dG = -dG_old*(M_PI/6.)/amp;
+                              dG = -dG_old*(M_PI*follow_amp/180.)/amp;
                         }
                   }
             }

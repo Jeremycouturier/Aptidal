@@ -214,6 +214,13 @@ void init(){
       srand((unsigned) t);
       initialization();
       chain_validity();
+      if (how_many_non_secular != how_many_planet || how_many_resonant == 1){
+            D = 1.;
+      }
+      else{
+            int Lcm_pi = LCM(p_i + 1, how_many_planet);
+            D = (typ) (Lcm_pi/p_i[subchain[how_many_resonant - 1]] - Lcm_pi/p_i[subchain[how_many_resonant]]);
+      }
       array_init();
       array2rational();
       resonance_init();
@@ -317,6 +324,7 @@ void initialization(){
       how_many_missed = how_many_planet - how_many_resonant;
       subchain        = (int *)malloc((how_many_resonant + 1)*sizeof(int));
       chain_missed    = (int *)malloc((how_many_missed   + 1)*sizeof(int));
+      *subchain = 0;
       j               = 1;
       k               = 1;
       for (i = 1; i < how_many_planet + 1; i ++){
@@ -327,27 +335,6 @@ void initialization(){
             else {
                   *(chain_missed + k) = i;
                   k ++;
-            }
-      }
-      
-      /******** Filling unused index zero of subchain with angle whose amplitude is relevant to track when converging towards libration centers ********/
-      if (how_many_resonant > 2){
-            *subchain = Nd*subchain[1] - 3;
-      }
-      else{
-            *subchain = 0;
-            for (k = 1; k <= how_many_missed && subchain[0] == 0; k ++){ //The leading co-orbitals are the non-secular planets of chain_missed
-                  if (p_i[chain_missed[k]] != 0){
-                        subchain[0] = Nd*chain_missed[k] - 3;
-                  }
-            }
-            for (i = 1; i <= how_many_planet && subchain[0] == 0; i ++){ //Innermost sigma angle of a non-secular planet
-                  if (p_i[i] != 0){
-                        subchain[0] = Nd*i - 2;
-                  }
-            }
-            if (!*subchain){ //All planets are secular
-                  subchain[0] = Nd - 2;
             }
       }
       
