@@ -1,4 +1,4 @@
-With these examples, we show how stability maps like the one shown in Fig. 5 of Couturier et al. (2027) can be reproduced.
+With these examples, we show how stability maps like the one shown in Fig. 4 of Couturier et al. (2027) can be reproduced.
 Fig. 4 of Couturier et al. (2027) corresponds to (p,q) = (1,3), and we also present other examples for other maps.
 It can be useful to read Sects. 2.1, 3.5 and 3.6 of the paper before delving into these examples.
 
