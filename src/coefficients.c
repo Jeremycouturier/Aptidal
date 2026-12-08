@@ -272,7 +272,7 @@ void resonance_12(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -447,7 +447,7 @@ void resonance_23(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -675,7 +675,7 @@ void resonance_34(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -957,7 +957,7 @@ void resonance_45(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15, alp16, alp17, alp18;
       alp2  = alp*alp;
       alp3  = alp2*alp;
@@ -1294,7 +1294,7 @@ void resonance_56(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15, alp16, alp17, alp18, alp19, alp20, alp21;
       alp2  = alp*alp;
       alp3  = alp2*alp;
@@ -1686,7 +1686,7 @@ void resonance_67(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15, alp16, alp17, alp18, alp19, alp20, alp21, alp22, alp23, alp24;
       alp2  = alp*alp;
       alp3  = alp2*alp;
@@ -2133,7 +2133,7 @@ void resonance_78(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15, alp16,
       alp17, alp18, alp19, alp20, alp21, alp22, alp23, alp24, alp25, alp26, alp27;
       alp2  = alp*alp;
@@ -2636,7 +2636,7 @@ void resonance_89(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11, alp12, alp13, alp14, alp15, alp16,
       alp17, alp18, alp19, alp20, alp21, alp22, alp23, alp24, alp25, alp26, alp27, alp28, alp29, alp30;
       alp2  = alp*alp;
@@ -3191,7 +3191,7 @@ void resonance_13(typ alp, typ mi){
       typ b_3_1 = b_32_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -3234,7 +3234,7 @@ void resonance_35(typ alp, typ mi){
       typ b_3_1 = b_32_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -3290,7 +3290,7 @@ void resonance_57(typ alp, typ mi){
       typ b_3_1 = b_32_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -3360,7 +3360,7 @@ void resonance_79(typ alp, typ mi){
       typ b_3_1 = b_32_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10;
       alp2  = alp*alp;
       alp3  = alp2*alp;
@@ -3447,7 +3447,7 @@ void resonance_14(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -3515,7 +3515,7 @@ void resonance_25(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8;
       alp2 = alp*alp;
       alp3 = alp2*alp;
@@ -3591,7 +3591,7 @@ void resonance_47(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10;
       alp2  = alp*alp;
       alp3  = alp2*alp;
@@ -3685,7 +3685,7 @@ void resonance_58(typ alp, typ mi){
       typ b_5_1 = b_52_01.snd;
       
       /******** Computing the necessary powers of alpha ********/
-      typ sqrt_alp = sqrt(alp);
+      typ sqrt_alp = SQRT(alp);
       typ alp2, alp3, alp4, alp5, alp6, alp7, alp8, alp9, alp10, alp11;
       alp2  = alp*alp;
       alp3  = alp2*alp;

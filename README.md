@@ -127,7 +127,7 @@ Each step is detailed in ```example/StabilityMaps/Couturier_et_al_2027```. Build
 ## Tides and General Relativity
 
 To take into account the tides raised by the star on the planets, set ```tides_bool``` to ```1``` in ```src/parameters.h``` and give the radii, second Love numbers, tidal timelags, structure constants and initial rotations of the planets.
-The tidal model is described in Appendix B.2.3 of Couturier et al. (2027).
+The tidal model is described in Appendix C.2.3 of Couturier et al. (2027).
 
 To take into account the first post-Newtonian order of General Relativity (Saha & Tremaine, 1994), set ```GR_bool``` to ```1``` and give the speed of light in your system of units. This feature is implemented but not yet verified.
 

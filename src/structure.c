@@ -176,8 +176,18 @@ void init(){
       printf("                                 ppppppppp                                                                                             \n");
       printf("\n");
       
+      /******** Displaying floating-point precision ********/
+      printf("Floating-point arithmetic: %s, %d-bit mantissa, machine epsilon = %.3g\n",
+             extended_bool ? "long double" : "double", typ_MANT_DIG, (double) typ_EPSILON);
+      #if extended_bool && LDBL_MANT_DIG == DBL_MANT_DIG
+      printf("Warning: long double is double on this machine. extended_bool has no effect.\n");
+      #endif
+      #if extended_bool && LDBL_MANT_DIG == 106
+      #error "extended_bool = 1 is not supported when long double is IBM double-double (not IEEE). Set extended_bool to 0 in parameters.h."
+      #endif
       
-      /******** Warning user about coordinate system choice ********/
+      
+      /******** Warning about coordinate system choice ********/
       printf("---------------------------------------------------------------------------------------------------------------------------------------\n\n");
       #if canon_input_bool
             #if ellip_input_bool
@@ -313,7 +323,7 @@ void initialization(){
       #endif
       
       for (i = 1; i < how_many_planet + 1; i ++){
-            Lbd_0[i] = masses[i]*sqrt(G*m0*a_nom[i]);
+            Lbd_0[i] = masses[i]*SQRT(G*m0*a_nom[i]);
       }
       
       for (i = 1; i < how_many_planet + 1; i ++){
@@ -538,16 +548,16 @@ struct pairOfReal b_12(typ alpha, typ precision){
       struct pairOfReal toBeReturned;
       typ m_buffer;
       typ m                 = 1.;
-      typ n                 = sqrt(1. - alpha*alpha);
-      typ current_precision = fabs(m - n)/m;
+      typ n                 = SQRT(1. - alpha*alpha);
+      typ current_precision = FABS(m - n)/m;
       typ b_12_1            = alpha;
       typ loop              = 2.;
       
       while(current_precision > precision){
             m_buffer          = m;
             m                 = 0.5*(m + n);
-            n                 = sqrt(m_buffer*n);
-            current_precision = fabs(m - n)/m;
+            n                 = SQRT(m_buffer*n);
+            current_precision = FABS(m - n)/m;
             b_12_1           += loop*(m*m - n*n)/alpha;
             loop             *= 2.;
       }
@@ -766,11 +776,11 @@ struct rational real2rat(typ r, int targetDenom){
             return ratopp(real2rat(-r, targetDenom));
       }
       if (targetDenom <= 1){
-            return int2rat((int) floor(r));
+            return int2rat((int) FLOOR(r));
       }
-      a0     = floor(r);
+      a0     = FLOOR(r);
       R      = 1./(r - a0);
-      a      = floor(R);
+      a      = FLOOR(R);
       output = ratadd(int2rat((int) a0), ratinv(int2rat((int) a)));
       if (output.denominator >= targetDenom/2){
             return output;
@@ -828,8 +838,8 @@ typ continuousAngle(typ newAngle, typ oldAngle){
       /******** Maintains continuity of the angle ********/
 
       typ dAngle = newAngle - oldAngle;
-      typ qtient = round(dAngle/(2.*M_PI));
-      return newAngle - qtient*2.*M_PI;
+      typ qtient = ROUND(dAngle/(2.*PI));
+      return newAngle - qtient*2.*PI;
 }
 
 
@@ -839,7 +849,7 @@ void quaternion_norm(struct quaternion * q){
       /******** Normalizes the quaternion q ********/
 
       typ w = q -> w;  typ x = q -> x;  typ y = q -> y;  typ z = q -> z;  
-      typ u = sqrt(w*w + x*x + y*y + z*z);
+      typ u = SQRT(w*w + x*x + y*y + z*z);
       if (u == 0.){
             return;
       }
@@ -860,7 +870,7 @@ struct quaternion get_quaternion(typ ux, typ uy, typ uz, typ vx, typ vy, typ vz)
       typ u2    = ux*ux + uy*uy + uz*uz;
       typ v2    = vx*vx + vy*vy + vz*vz;
       struct quaternion q;
-      q.w = udotv + sqrt(u2*v2);
+      q.w = udotv + SQRT(u2*v2);
       q.x = uy*vz - uz*vy; //u cross v
       q.y = uz*vx - ux*vz;
       q.z = ux*vy - uy*vx;
@@ -896,7 +906,7 @@ typ * readFromFile(char * file_name, int * size){
       int returnValue = 1;
  
       while (returnValue == 1){ //Obtaining the number of data to be read
-            returnValue = fscanf(file, "%lf", &i);
+            returnValue = fscanf(file, "%" LM "f", &i);
             j ++;
       }
       j --;
@@ -915,7 +925,7 @@ typ * readFromFile(char * file_name, int * size){
                   fprintf(stderr, "Error : The buffer is not big enough in function readFromFile.\n");
                   abort();
             }
-            returnValue = fscanf(file, "%lf", &i);
+            returnValue = fscanf(file, "%" LM "f", &i);
             if (returnValue == 1){
                   *(buffer + j) = i;
             }

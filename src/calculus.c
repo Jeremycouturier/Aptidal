@@ -148,8 +148,8 @@ void dHdold(typ * dH, typ * X_old, int KP){
                         D_J    = X_old[4*j];
                   
                         /******** Getting sqrt(2*D_I/Lbd_I) and sqrt(2*D_J/Lbd_J) ********/
-                        sq2DIsLI = sqrt(2.0*D_I/Lbd_I);
-                        sq2DJsLJ = sqrt(2.0*D_J/Lbd_J);
+                        sq2DIsLI = SQRT(2.0*D_I/Lbd_I);
+                        sq2DJsLJ = SQRT(2.0*D_J/Lbd_J);
                   
                         /******** Retrieving the value of p for a resonance p:p+q ********/
                         pi           = p_i[i];
@@ -172,22 +172,22 @@ void dHdold(typ * dH, typ * X_old, int KP){
                                           angle     = l*p*lbd_I - l*(p + q)*lbd_J - r*g_I - (l*q - r)*g_J; //The angle inside the cosine of that term.
 
                                           /******** Derivation with respect to lbd_i ********/
-                                          *(dH + 4*i - 3) -= C*l*p      *fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*sin(angle)*factor;
+                                          *(dH + 4*i - 3) -= C*l*p      *fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*SIN(angle)*factor;
                                           /******** Derivation with respect to lbd_j ********/
-                                          *(dH + 4*j - 3) += C*l*(p + q)*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*sin(angle)*factor;
+                                          *(dH + 4*j - 3) += C*l*(p + q)*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*SIN(angle)*factor;
 
                                           /******** Derivation with respect to -vrp_i ********/
-                                          *(dH + 4*i - 2) += C*r        *fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*sin(angle)*factor;
+                                          *(dH + 4*i - 2) += C*r        *fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*SIN(angle)*factor;
                                           /******** Derivation with respect to -vrp_j ********/
-                                          *(dH + 4*j - 2) += C*(l*q - r)*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*sin(angle)*factor;
+                                          *(dH + 4*j - 2) += C*(l*q - r)*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*SIN(angle)*factor;
 
                                           /******** Derivation with respect to sqrt(2*D_i/Lbd_i0) ********/
                                           if (m != 0){
-                                                *(dH + 4*i) += ((typ) m)      *C*fast_pow(sq2DIsLI, m - 1)*fast_pow(sq2DJsLJ, n - m)*cos(angle)*factor;
+                                                *(dH + 4*i) += ((typ) m)      *C*fast_pow(sq2DIsLI, m - 1)*fast_pow(sq2DJsLJ, n - m)*COS(angle)*factor;
                                           }
                                           /******** Derivation with respect to sqrt(2*D_j/Lbd_j0) ********/
                                           if(n - m != 0){
-                                                *(dH + 4*j) += ((typ) (n - m))*C*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m - 1)*cos(angle)*factor;
+                                                *(dH + 4*j) += ((typ) (n - m))*C*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m - 1)*COS(angle)*factor;
                                           }    
                                     }
                               }
@@ -196,23 +196,23 @@ void dHdold(typ * dH, typ * X_old, int KP){
                         /******** The pair (i,j) is co-orbital ********/
                         else{
                               xi          = lbd_I - lbd_J;
-                              Delta       = sqrt(2. - 2.*cos(xi));
+                              Delta       = SQRT(2. - 2.*COS(xi));
                               Dvp         = g_J - g_I;
                               Delta5      = Delta*Delta*Delta*Delta*Delta;
-                              dHdxi       = -sin(xi);
-                              dHdxi      += max_deg >= 2 ? -((sq2DIsLI*sq2DJsLJ*(-(3.*sin(3.*xi-Dvp))-32.*sin(2.*xi-Dvp)-9.*sin(xi+Dvp)+26.*sin(xi-Dvp)))/(8.*Delta5))
-                                                          -2.*sq2DIsLI*sq2DJsLJ*sin(2.*xi-Dvp)+((sq2DJsLJ*sq2DJsLJ/2.+sq2DIsLI*sq2DIsLI/2.)*(-(10.*sin(2.*xi))-8.*sin(xi)))/(4.*Delta5)
-                                                          -(-(sq2DJsLJ*sq2DJsLJ/2.)-sq2DIsLI*sq2DIsLI/2.)*sin(xi) : 0.;
+                              dHdxi       = -SIN(xi);
+                              dHdxi      += max_deg >= 2 ? -((sq2DIsLI*sq2DJsLJ*(-(3.*SIN(3.*xi-Dvp))-32.*SIN(2.*xi-Dvp)-9.*SIN(xi+Dvp)+26.*SIN(xi-Dvp)))/(8.*Delta5))
+                                                          -2.*sq2DIsLI*sq2DJsLJ*SIN(2.*xi-Dvp)+((sq2DJsLJ*sq2DJsLJ/2.+sq2DIsLI*sq2DIsLI/2.)*(-(10.*SIN(2.*xi))-8.*SIN(xi)))/(4.*Delta5)
+                                                          -(-(sq2DJsLJ*sq2DJsLJ/2.)-sq2DIsLI*sq2DIsLI/2.)*SIN(xi) : 0.;
                               dHdDelta    = 1./(Delta*Delta);
-                              dHdDelta   += max_deg >= 2 ? (5.*sq2DIsLI*sq2DJsLJ*(cos(3.*xi-Dvp)+16.*cos(2.*xi-Dvp)+9.*cos(xi+Dvp)-26.*cos(xi-Dvp)))/(8.*Delta5*Delta)-
-                                                          (5.*(sq2DJsLJ*sq2DJsLJ/2.+sq2DIsLI*sq2DIsLI/2.)*(5.*cos(2.*xi)+8.*cos(xi)-13.))/(4.*Delta5*Delta) : 0.;
-                              dHdxi      += sin(xi)/Delta*dHdDelta;
-                              dHdDvp      = max_deg >= 2 ? sq2DIsLI*sq2DJsLJ*sin(2.*xi-Dvp)
-                                                         -(sq2DIsLI*sq2DJsLJ*(sin(3.*xi-Dvp)+16.*sin(2.*xi-Dvp)-9.*sin(xi+Dvp)-26.*sin(xi-Dvp)))/(8.*Delta5) : 0.;
-                              dHdsq2DIsLI = max_deg >= 2 ? -((sq2DJsLJ*(cos(3.*xi-Dvp)+16.*cos(2.*xi-Dvp)+9.*cos(xi+Dvp)-26.*cos(xi-Dvp)))/(8.*Delta5))+sq2DJsLJ*cos(2.*xi-Dvp)+
-                                                             (sq2DIsLI*(5.*cos(2.*xi)+8.*cos(xi)-13.))/(4.*Delta5)-sq2DIsLI*cos(xi) : 0.;
-                              dHdsq2DJsLJ = max_deg >= 2 ? -((sq2DIsLI*(cos(3.*xi-Dvp)+16.*cos(2.*xi-Dvp)+9.*cos(xi+Dvp)-26.*cos(xi-Dvp)))/(8.*Delta5))+sq2DIsLI*cos(2.*xi-Dvp)+
-                                                             (sq2DJsLJ*(5.*cos(2.*xi)+8.*cos(xi)-13.))/(4.*Delta5)-sq2DJsLJ*cos(xi) : 0.;
+                              dHdDelta   += max_deg >= 2 ? (5.*sq2DIsLI*sq2DJsLJ*(COS(3.*xi-Dvp)+16.*COS(2.*xi-Dvp)+9.*COS(xi+Dvp)-26.*COS(xi-Dvp)))/(8.*Delta5*Delta)-
+                                                          (5.*(sq2DJsLJ*sq2DJsLJ/2.+sq2DIsLI*sq2DIsLI/2.)*(5.*COS(2.*xi)+8.*COS(xi)-13.))/(4.*Delta5*Delta) : 0.;
+                              dHdxi      += SIN(xi)/Delta*dHdDelta;
+                              dHdDvp      = max_deg >= 2 ? sq2DIsLI*sq2DJsLJ*SIN(2.*xi-Dvp)
+                                                         -(sq2DIsLI*sq2DJsLJ*(SIN(3.*xi-Dvp)+16.*SIN(2.*xi-Dvp)-9.*SIN(xi+Dvp)-26.*SIN(xi-Dvp)))/(8.*Delta5) : 0.;
+                              dHdsq2DIsLI = max_deg >= 2 ? -((sq2DJsLJ*(COS(3.*xi-Dvp)+16.*COS(2.*xi-Dvp)+9.*COS(xi+Dvp)-26.*COS(xi-Dvp)))/(8.*Delta5))+sq2DJsLJ*COS(2.*xi-Dvp)+
+                                                             (sq2DIsLI*(5.*COS(2.*xi)+8.*COS(xi)-13.))/(4.*Delta5)-sq2DIsLI*COS(xi) : 0.;
+                              dHdsq2DJsLJ = max_deg >= 2 ? -((sq2DIsLI*(COS(3.*xi-Dvp)+16.*COS(2.*xi-Dvp)+9.*COS(xi+Dvp)-26.*COS(xi-Dvp)))/(8.*Delta5))+sq2DIsLI*COS(2.*xi-Dvp)+
+                                                             (sq2DJsLJ*(5.*COS(2.*xi)+8.*COS(xi)-13.))/(4.*Delta5)-sq2DJsLJ*COS(xi) : 0.;
                         
                               /******** Derivation with respect to lbd_i  ********/
                               *(dH + 4*i - 3) += dHdxi*factor;
@@ -256,7 +256,7 @@ void dHdnew(typ * dH_polar, typ * dH_rect, typ * dH_old, typ * X_new, typ * X_uv
       /******** Polar case ********/
       for (k = 1; k <= N; k ++){
             Dk     = X_new[4*k];
-            factor = sqrt(2.*Lbd_0[k]*Dk);
+            factor = SQRT(2.*Lbd_0[k]*Dk);
             for (i = 1; i <= N; i ++){
                   dH_polar[4*k - 3] +=        Transpose_inv [k]    [i]*dH_old[4*i - 3] + Transpose_inv [k]    [i + N]*dH_old[4*i - 2];
                   dH_polar[4*k - 2] +=        Transpose_inv [k + N][i]*dH_old[4*i - 3] + Transpose_inv [k + N][i + N]*dH_old[4*i - 2];
@@ -270,16 +270,16 @@ void dHdnew(typ * dH_polar, typ * dH_rect, typ * dH_old, typ * X_new, typ * X_uv
             Dk               = X_new[4*k];
             uuvv             = X_uv[4*k - 2]*X_uv[4*k - 2] + X_uv[4*k]*X_uv[4*k];
             dH_rect[4*k - 3] = dH_polar [4*k - 3];
-            dH_rect[4*k - 2] = sin(X_new[4*k - 2])*dH_polar[4*k] + X_uv[4*k]    /uuvv*dH_polar[4*k - 2];
+            dH_rect[4*k - 2] = SIN(X_new[4*k - 2])*dH_polar[4*k] + X_uv[4*k]    /uuvv*dH_polar[4*k - 2];
             dH_rect[4*k - 1] = dH_polar [4*k - 1];
-            dH_rect[4*k]     = cos(X_new[4*k - 2])*dH_polar[4*k] - X_uv[4*k - 2]/uuvv*dH_polar[4*k - 2];
+            dH_rect[4*k]     = COS(X_new[4*k - 2])*dH_polar[4*k] - X_uv[4*k - 2]/uuvv*dH_polar[4*k - 2];
       }
       
       /******** Verifying that the gradient of non-degrees of freedom is close to 0. To be removed when the code is robust ********/
       for (k = 1; k <= how_many_nondof; k ++){
             i = nondof[k];
-            if (fabs(dH_rect[4*i - 3]) > 1.e-8*G*m0*masses[1]/a_nom[1]){ //If dH/dphi_i != 0 where (phi_i; Phi_i) is not a degree of freedom
-                  fprintf(stderr, "\nError: dH/d_phi_%d is not 0 despite (phi_%d; Phi_%d) not being a degree of freedom. dH/d_phi_%d = %.16g.\n", i, i, i, i, dH_rect[4*i - 3]);
+            if (FABS(dH_rect[4*i - 3]) > 1.e-8*G*m0*masses[1]/a_nom[1]){ //If dH/dphi_i != 0 where (phi_i; Phi_i) is not a degree of freedom
+                  fprintf(stderr, "\nError: dH/d_phi_%d is not 0 despite (phi_%d; Phi_%d) not being a degree of freedom. dH/d_phi_%d = %.16g.\n", i, i, i, i, (double) dH_rect[4*i - 3]);
                   abort();
             }
       }
@@ -308,8 +308,8 @@ void old2new(typ * X_old, typ * X_new, typ * X_uv){
                   X_new[Nd*k - 1] += Transpose_inv [k]    [i]*X_old[Nd*i - 1] + Transpose_inv [k]    [i + N]*X_old[Nd*i];
                   D               += Transpose_inv [k + N][i]*X_old[Nd*i - 1] + Transpose_inv [k + N][i + N]*X_old[Nd*i];
             }
-            if (fabs(D - X_old[Nd*k]) > 1.e-12*X_old[Nd*k - 1]){
-                  fprintf(stderr, "\nError: D_new = %.16g significantly differs from D_old = %.16g in function old2new.\n", D, X_old[Nd*k]);
+            if (FABS(D - X_old[Nd*k]) > 1.e-12*X_old[Nd*k - 1]){
+                  fprintf(stderr, "\nError: D_new = %.16g significantly differs from D_old = %.16g in function old2new.\n", (double) D, (double) X_old[Nd*k]);
                   abort();
             }
             X_new[Nd*k] = X_old[Nd*k]; //The D coordinate is unchanged
@@ -326,9 +326,9 @@ void old2new(typ * X_old, typ * X_new, typ * X_uv){
             X_uv[Nd*k - 4] = X_old[Nd*k - 4];
             #endif
             X_uv[Nd*k - 3] = X_new[Nd*k - 3];
-            X_uv[Nd*k - 2] = sqrt(2.*X_new[Nd*k]/Lbd_0[k])*sin(X_new[Nd*k - 2]);
+            X_uv[Nd*k - 2] = SQRT(2.*X_new[Nd*k]/Lbd_0[k])*SIN(X_new[Nd*k - 2]);
             X_uv[Nd*k - 1] = X_new[Nd*k - 1];
-            X_uv[Nd*k]     = sqrt(2.*X_new[Nd*k]/Lbd_0[k])*cos(X_new[Nd*k - 2]);
+            X_uv[Nd*k]     = SQRT(2.*X_new[Nd*k]/Lbd_0[k])*COS(X_new[Nd*k - 2]);
       }
 }
 
@@ -353,7 +353,7 @@ void new2old(typ * X_old, typ * X_new, typ * X_uv){
             X_new[Nd*k - 4] = X_uv[Nd*k - 4];
             #endif
             X_new[Nd*k - 3] = X_uv[Nd*k - 3];
-            X_new[Nd*k - 2] = atan2(X_uv[Nd*k - 2], X_uv[Nd*k]);
+            X_new[Nd*k - 2] = ATAN2(X_uv[Nd*k - 2], X_uv[Nd*k]);
             X_new[Nd*k - 1] = X_uv[Nd*k - 1];
             X_new[Nd*k]     = .5*Lbd_0[k]*(X_uv[Nd*k - 2]*X_uv[Nd*k - 2] + X_uv[Nd*k]*X_uv[Nd*k]);
       }
@@ -367,8 +367,8 @@ void new2old(typ * X_old, typ * X_new, typ * X_uv){
                   X_old[Nd*k - 1] += Transformation[i][k]    *X_new[Nd*i - 1] + Transformation[i + N][k]    *X_new[Nd*i];
                   D               += Transformation[i][k + N]*X_new[Nd*i - 1] + Transformation[i + N][k + N]*X_new[Nd*i];
             }
-            if (fabs(D - X_new[Nd*k]) > 1.e-12*X_old[Nd*k - 1]){
-                  fprintf(stderr, "\nError: D_old = %.16g significantly differs from D_new = %.16g in function new2old.\n", D, X_new[Nd*k]);
+            if (FABS(D - X_new[Nd*k]) > 1.e-12*X_old[Nd*k - 1]){
+                  fprintf(stderr, "\nError: D_old = %.16g significantly differs from D_new = %.16g in function new2old.\n", (double) D, (double) X_new[Nd*k]);
                   abort();
             }
             X_old[Nd*k] = X_new[Nd*k]; //The D coordinate is unchanged
@@ -483,10 +483,10 @@ void ellip_can2noncan(typ * X_old, typ * X_buf){
             mu = G*(m0 + masses[i]);
             a = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
             parenthesis = 1. - X_old[4*i]/X_old[4*i - 1];
-            e = sqrt(1. - parenthesis*parenthesis);
+            e = SQRT(1. - parenthesis*parenthesis);
             vp = -X_old[4*i - 2];
             M =  X_old[4*i - 3] - vp;
-            E = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             ell2cart(a, e, 0., E, vp, 0., mu, X_cart + 4*i - 4);
       }
       canonical2nonCanonical(X_cart); //Converting from canonical to non-canonical
@@ -494,14 +494,14 @@ void ellip_can2noncan(typ * X_old, typ * X_buf){
             mu = G*(m0 + masses[i]);
             cart2ell(X_cart + 4*i - 4, alkhqp, mu);
             a = alkhqp[1];
-            vp = atan2(alkhqp[4],alkhqp[3]);
-            e = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+            vp = ATAN2(alkhqp[4],alkhqp[3]);
+            e = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
             beta = m0*masses[i]/(m0 + masses[i]);
-            Lbd  = beta*sqrt(mu*a);
+            Lbd  = beta*SQRT(mu*a);
             X_buf[4*i - 3] = continuousAngle(alkhqp[2], X_old[4*i - 3]);
             X_buf[4*i - 2] = continuousAngle(-vp,       X_old[4*i - 2]);
             X_buf[4*i - 1] = Lbd;
-            X_buf[4*i]     = max(Lbd*(1. - sqrt(1. - e*e)), 1.e-34*Lbd);
+            X_buf[4*i]     = max(Lbd*(1. - SQRT(1. - e*e)), 1.e-34*Lbd);
       }
 }
 #endif
@@ -569,7 +569,7 @@ void X_init(typ * X){
             m    = masses[i];
             beta = m0*m/(m0 + m);
             mu   = G*(m0 + m);
-            Lbd  = beta*sqrt(mu*sma[i]);
+            Lbd  = beta*SQRT(mu*sma[i]);
             #if _3D_bool
             X[Nd*i - 5] = inc[i];
             X[Nd*i - 4] = Om[i];
@@ -577,7 +577,7 @@ void X_init(typ * X){
             X[Nd*i - 3] = lbd[i];
             X[Nd*i - 2] = -vrp[i];
             X[Nd*i - 1] = Lbd;
-            X[Nd*i]     = max(Lbd*(1. - sqrt(1. - ecc[i]*ecc[i])), 1.e-34*Lbd);
+            X[Nd*i]     = max(Lbd*(1. - SQRT(1. - ecc[i]*ecc[i])), 1.e-34*Lbd);
       }
       
       #if !canon_input_bool
@@ -587,10 +587,10 @@ void X_init(typ * X){
       for (i = 1; i <= how_many_planet; i ++){ //Converting from elliptic to cartesian
             mu = G*(m0 + masses[i]);
             a  = X[Nd*i - 1]*X[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X[Nd*i]/X[Nd*i - 1])*(1. - X[Nd*i]/X[Nd*i - 1]));
+            e  = SQRT(1. - (1. - X[Nd*i]/X[Nd*i - 1])*(1. - X[Nd*i]/X[Nd*i - 1]));
             vp = -X[Nd*i - 2];
             M  =  X[Nd*i - 3] - vp;
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             #if _3D_bool
             ell2cart(a, e, X[Nd*i - 5], E, vp, X[Nd*i - 4], mu, X_cart + Nd*i - Nd);
             #else
@@ -602,18 +602,18 @@ void X_init(typ * X){
             mu = G*(m0 + masses[i]);
             cart2ell(X_cart + Nd*i - Nd, alkhqp, mu);
             a  = alkhqp[1];
-            vp = atan2(alkhqp[4],alkhqp[3]);
-            e  = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+            vp = ATAN2(alkhqp[4],alkhqp[3]);
+            e  = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
             beta = m0*masses[i]/(m0 + masses[i]);
-            Lbd  = beta*sqrt(mu*a);
+            Lbd  = beta*SQRT(mu*a);
             #if _3D_bool
-            X[Nd*i - 5] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-            X[Nd*i - 4] = atan2(alkhqp[6],alkhqp[5]);
+            X[Nd*i - 5] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+            X[Nd*i - 4] = ATAN2(alkhqp[6],alkhqp[5]);
             #endif
             X[Nd*i - 3] = alkhqp[2];
             X[Nd*i - 2] = -vp;
             X[Nd*i - 1] = Lbd;
-            X[Nd*i]     = max(Lbd*(1. - sqrt(1. - e*e)), 1.e-34*Lbd);
+            X[Nd*i]     = max(Lbd*(1. - SQRT(1. - e*e)), 1.e-34*Lbd);
       }
       #endif
 }
@@ -657,18 +657,18 @@ void X_init(typ * X){
             mu = G*(m0 + masses[i]);
             cart2ell(X_cart + Nd*i - Nd, alkhqp, mu);
             a  = alkhqp[1];
-            vp = atan2(alkhqp[4],alkhqp[3]);
-            e  = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+            vp = ATAN2(alkhqp[4],alkhqp[3]);
+            e  = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
             beta = m0*masses[i]/(m0 + masses[i]);
-            Lbd  = beta*sqrt(mu*a);
+            Lbd  = beta*SQRT(mu*a);
             #if _3D_bool
-            X[Nd*i - 5] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-            X[Nd*i - 4] = atan2(alkhqp[6],alkhqp[5]);
+            X[Nd*i - 5] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+            X[Nd*i - 4] = ATAN2(alkhqp[6],alkhqp[5]);
             #endif
             X[Nd*i - 3] = alkhqp[2];
             X[Nd*i - 2] = -vp;
             X[Nd*i - 1] = Lbd;
-            X[Nd*i]     = max(Lbd*(1. - sqrt(1. - e*e)), 1.e-34*Lbd);
+            X[Nd*i]     = max(Lbd*(1. - SQRT(1. - e*e)), 1.e-34*Lbd);
       }
 }
 #endif
@@ -696,7 +696,7 @@ void exp_tau_LB_Ralston(typ tau, typ * X_old){
       /******** approximated to (Id + tau*L_B + tau^2/2*L_B^2) by a Runge-Kutta 2 (Ralston) because B is not integrable ********/
 
       int i;
-      typ two_third = 2./3.;
+      typ two_third = (typ) 2./3.;
       typ dH_old  [4*how_many_planet + 1];
       typ dH_polar[4*how_many_planet + 1];
       typ dH_rect [4*how_many_planet + 1];
@@ -791,23 +791,23 @@ void AveragedSABAn(typ tau, typ T, int output_step, typ * X_old, int n){
 
       /******** Initializing constants ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.;  d1 = 0.;  d2 = 0.;  d3 = 0.;
-      if      (n == 1){c1 = 0.5;                   d1 = 1.;}
-      else if (n == 2){c1 = 0.5 - sqrt(3.)/6.;     d1 = 0.5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = 0.5 - sqrt(15.)/10.;   d1 = 5./18.;                c2 = sqrt(15.)/10.;         d2 = 4./9.;}
-      else if (n == 4){c1 = 0.0694318442029737124; d1 = 0.1739274225687269287; c2 = 0.2605776340045981552; d2 = 0.3260725774312730713; c3 = 0.3399810435848562648;}
-      else if (n == 5){c1 = 0.0469100770306680036; d1 = 0.1184634425280945438; c2 = 0.1838552679164904509; d2 = 0.2393143352496832340; c3 = 0.2692346550528415455; d3 = 64./225.;}
-      else if (n == 6){c1 = 0.0337652428984239861; d1 = 0.0856622461895851725; c2 = 0.1356300638684437571; d2 = 0.1803807865240693038; c3 = 0.2112951001915338025;
-                       d3 = 0.2339569672863455237; c4 = 0.2386191860831969086;}
+      if      (n == 1){c1 = SABAn_c1_1; d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2; d1 = SABAn_d1_2; c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3; d1 = SABAn_d1_3; c2 = SABAn_c2_3; d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4; d1 = SABAn_d1_4; c2 = SABAn_c2_4; d2 = SABAn_d2_4; c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5; d1 = SABAn_d1_5; c2 = SABAn_c2_5; d2 = SABAn_d2_5; c3 = SABAn_c3_5; d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6; d1 = SABAn_d1_6; c2 = SABAn_c2_6; d2 = SABAn_d2_6; c3 = SABAn_c3_6;
+                       d3 = SABAn_d3_6; c4 = SABAn_c4_6;}
       else{fprintf(stderr, "\nError: n must be between 1 and 6 in function AveragedSABAn.\n");  abort();}
 
       /******** Checking validity of coefficients. To be removed when robust ********/
-      if (fabs(2.*c1 + (n == 2 ? 1. : 2.)*c2 + (n == 4 ? 1. : 2.)*c3 + c4 - 1.) > 1.e-15 || fabs((n == 1 ? 1. : 2.)*d1 + (n == 3 ? 1. : 2.)*d2 + (n == 5 ? 1. : 2.)*d3 - 1.) > 1.e-15){
+      if (FABS(2.*c1 + (n == 2 ? 1. : 2.)*c2 + (n == 4 ? 1. : 2.)*c3 + c4 - 1.) > 1.e-15 || FABS((n == 1 ? 1. : 2.)*d1 + (n == 3 ? 1. : 2.)*d2 + (n == 5 ? 1. : 2.)*d3 - 1.) > 1.e-15){
             fprintf(stderr, "\nError: The sum of the coefficients does not seem to be 1 in function AveragedSABAn.\n");
             abort();
       }
 
       /******** Integrating ********/
-      N_step = (long int) ceil(T/tau);
+      N_step = (long int) CEIL((double) T/(double) tau);
       for (iter = 0; iter < N_step; iter ++){
       
             /******** Writing to file ********/
@@ -856,12 +856,12 @@ void AveragedSABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                   ellip_can2noncan(old_buff, old_buff);
                   #endif
                   old2new(old_buff, X_new, X_uv);
-                  fprintf(file, "%.8g %.16g", tau*(typ) iter, H);
+                  fprintf(file, "%.8g " FMT16, (double) (tau*(typ) iter), H);
                   for (i = 1; i <= how_many_planet; i ++){
                         sig = continuousAngle(X_new[4*i - 2], sigOld[i]);
-                        e   = sqrt(1. - (1. - old_buff[4*i]/old_buff[4*i - 1])*(1. - old_buff[4*i]/old_buff[4*i - 1]));
+                        e   = SQRT(1. - (1. - old_buff[4*i]/old_buff[4*i - 1])*(1. - old_buff[4*i]/old_buff[4*i - 1]));
                         a   = old_buff[4*i - 1]*old_buff[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-                        fprintf(file, " %.16g %.16g %.16g %.16g", a, e, X_uv[4*i - 3], sig);
+                        fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_uv[4*i - 3], sig);
                         sigOld[i] = sig;
                   }
                   fprintf(file, "\n");
@@ -973,13 +973,13 @@ void SABAn_average(typ tau, typ T, int Hanning_order, typ * X_uv_mean, typ * X_o
       
       /******** Initializing constants ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.;  d1 = 0.;  d2 = 0.;  d3 = 0.;
-      if      (n == 1){c1 = 0.5;                   d1 = 1.;}
-      else if (n == 2){c1 = 0.5 - sqrt(3.)/6.;     d1 = 0.5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = 0.5 - sqrt(15.)/10.;   d1 = 5./18.;                c2 = sqrt(15.)/10.;         d2 = 4./9.;}
-      else if (n == 4){c1 = 0.0694318442029737124; d1 = 0.1739274225687269287; c2 = 0.2605776340045981552; d2 = 0.3260725774312730713; c3 = 0.3399810435848562648;}
-      else if (n == 5){c1 = 0.0469100770306680036; d1 = 0.1184634425280945438; c2 = 0.1838552679164904509; d2 = 0.2393143352496832340; c3 = 0.2692346550528415455; d3 = 64./225.;}
-      else if (n == 6){c1 = 0.0337652428984239861; d1 = 0.0856622461895851725; c2 = 0.1356300638684437571; d2 = 0.1803807865240693038; c3 = 0.2112951001915338025;
-                       d3 = 0.2339569672863455237; c4 = 0.2386191860831969086;}
+      if      (n == 1){c1 = SABAn_c1_1; d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2; d1 = SABAn_d1_2; c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3; d1 = SABAn_d1_3; c2 = SABAn_c2_3; d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4; d1 = SABAn_d1_4; c2 = SABAn_c2_4; d2 = SABAn_d2_4; c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5; d1 = SABAn_d1_5; c2 = SABAn_c2_5; d2 = SABAn_d2_5; c3 = SABAn_c3_5; d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6; d1 = SABAn_d1_6; c2 = SABAn_c2_6; d2 = SABAn_d2_6; c3 = SABAn_c3_6;
+                       d3 = SABAn_d3_6; c4 = SABAn_c4_6;}
       else{fprintf(stderr, "\nError: n must be between 1 and 6 in function SABAn_average.\n");  abort();}
       
       /******** Initializing constant of Hanning filter ********/
@@ -996,7 +996,7 @@ void SABAn_average(typ tau, typ T, int Hanning_order, typ * X_uv_mean, typ * X_o
       
       /******** Integrating ********/
       tau    /= 2.;
-      N_step  = (int) ceil(T/tau);
+      N_step  = (int) CEIL((double) T/(double) tau);
       N_step += N_step % 2 == 0 ? 0 : 1;
       T       = tau* (typ) N_step;
       for (iter = -N_step + 1; iter <= N_step; iter ++){
@@ -1086,9 +1086,9 @@ void SABAn_average(typ tau, typ T, int Hanning_order, typ * X_uv_mean, typ * X_o
                   t0       = tau* (typ) (iter - 2);
                   t1       = tau* (typ) (iter - 1);
                   t2       = tau* (typ) iter;
-                  Hanning0 = Cp*fast_pow(1. + cos(M_PI*t0/T), Hanning_order);
-                  Hanning1 = Cp*fast_pow(1. + cos(M_PI*t1/T), Hanning_order);
-                  Hanning2 = Cp*fast_pow(1. + cos(M_PI*t2/T), Hanning_order);
+                  Hanning0 = Cp*fast_pow(1. + COS(PI*t0/T), Hanning_order);
+                  Hanning1 = Cp*fast_pow(1. + COS(PI*t1/T), Hanning_order);
+                  Hanning2 = Cp*fast_pow(1. + COS(PI*t2/T), Hanning_order);
                   for (i = 1; i <= how_many_planet; i ++){
                         X_uv_mean[4*i - 3] += tau*(Hanning0*X_uv_0[4*i - 3] + 4.*Hanning1*X_uv_1[4*i - 3] + Hanning2*X_uv_2[4*i - 3])/(6.*T);
                         X_uv_mean[4*i - 2] += tau*(Hanning0*X_uv_0[4*i - 2] + 4.*Hanning1*X_uv_1[4*i - 2] + Hanning2*X_uv_2[4*i - 2])/(6.*T);
@@ -1116,7 +1116,7 @@ void RK2(typ tau, typ T, int output_step){
       char file_path[800];
       FILE * file;
       int N_step, iter, i;
-      typ two_third = 2./3.;
+      typ two_third = (typ) 2./3.;
       typ e, sig, parenthesis, H;
       typ dH_old  [4*how_many_planet + 1];
       typ dH_polar[4*how_many_planet + 1];
@@ -1138,7 +1138,7 @@ void RK2(typ tau, typ T, int output_step){
       }
       
       /******** Integrating ********/
-      N_step = (int) ceil(T/tau);
+      N_step = (int) CEIL((double) T/(double) tau);
       for (iter = 0; iter < N_step; iter ++){
       
             /******** Writing to file ********/
@@ -1161,12 +1161,12 @@ void RK2(typ tau, typ T, int output_step){
                         fprintf(file, "\n");
                   }
                   H = AveragedHamiltonian(X_old);
-                  fprintf(file, "%.8g %.16g", tau*(typ) iter, H);
+                  fprintf(file, "%.8g " FMT16, (double) (tau*(typ) iter), H);
                   for (i = 1; i <= how_many_planet; i ++){
-                        sig         = atan2(X_uv[4*i - 2], X_uv[4*i]);
+                        sig         = ATAN2(X_uv[4*i - 2], X_uv[4*i]);
                         parenthesis = 1. - 0.5*Lbd_0[i]/X_old[4*i - 1]*(X_uv[4*i - 2]*X_uv[4*i - 2] + X_uv[4*i]*X_uv[4*i]);
-                        e           = sqrt(1. - parenthesis*parenthesis);
-                        fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g", X_uv[4*i - 3], X_uv[4*i - 2], X_uv[4*i - 1], X_uv[4*i], e, sig);
+                        e           = SQRT(1. - parenthesis*parenthesis);
+                        fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, X_uv[4*i - 3], X_uv[4*i - 2], X_uv[4*i - 1], X_uv[4*i], e, sig);
                   }
                   fprintf(file, "\n");
             }
@@ -1240,8 +1240,8 @@ typ AveragedHamiltonian(typ * X_old){
                   Lbd_J        = Lbd_0[j];       // Using nominal value since the perturbation is expanded at order 0 in semi-major axes
                   D_I          = X_old[4*i];
                   D_J          = X_old[4*j];
-                  sq2DIsLI     = sqrt(2.0*D_I/Lbd_I);
-                  sq2DJsLJ     = sqrt(2.0*D_J/Lbd_J);
+                  sq2DIsLI     = SQRT(2.0*D_I/Lbd_I);
+                  sq2DJsLJ     = SQRT(2.0*D_J/Lbd_J);
                   pi           = p_i[i];
                   pj           = p_i[j];
                   is_coorbital = (pi == pj && pi != 0) ? 1 : 0; 
@@ -1259,21 +1259,21 @@ typ AveragedHamiltonian(typ * X_old){
                               if (C != 0.){ //If the term actually exists
                                     q         = qnmlr[k][0];  n = (int) qnmlr[k][1];  m = (int) qnmlr[k][2];  l = qnmlr[k][3];  r = qnmlr[k][4];
                                     angle     = l*p*lbd_I - l*(p + q)*lbd_J - r*g_I - (l*q - r)*g_J; //The angle inside the cosine of that term.
-                                    H        += C*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*cos(angle)*factor;
+                                    H        += C*fast_pow(sq2DIsLI, m)*fast_pow(sq2DJsLJ, n - m)*COS(angle)*factor;
                               }
                         }
                   }
                   else{
                         xi     = lbd_I - lbd_J;
-                        Delta  = sqrt(2. - 2.*cos(xi));
+                        Delta  = SQRT(2. - 2.*COS(xi));
                         Dvp    = g_J - g_I;
                         Delta5 = Delta*Delta*Delta*Delta*Delta;
-                        H     += factor*(cos(xi) - 1./Delta);
+                        H     += factor*(COS(xi) - 1./Delta);
                         if (max_deg >= 2){
-                              H += factor*((D_I/Lbd_I + D_J/Lbd_J)*(5.*cos(2.*xi) + 8.*cos(xi) - 13.)/(4.*Delta5));
-                              H -= factor*((D_I/Lbd_I + D_J/Lbd_J)*cos(xi));
-                              H += factor*(sq2DIsLI*sq2DJsLJ*cos(2.*xi - Dvp));
-                              H -= factor*(sq2DIsLI*sq2DJsLJ/(8.*Delta5)*(cos(3.*xi - Dvp) + 16.*cos(2.*xi - Dvp) - 26.*cos(xi - Dvp) + 9.*cos(xi + Dvp)));
+                              H += factor*((D_I/Lbd_I + D_J/Lbd_J)*(5.*COS(2.*xi) + 8.*COS(xi) - 13.)/(4.*Delta5));
+                              H -= factor*((D_I/Lbd_I + D_J/Lbd_J)*COS(xi));
+                              H += factor*(sq2DIsLI*sq2DJsLJ*COS(2.*xi - Dvp));
+                              H -= factor*(sq2DIsLI*sq2DJsLJ/(8.*Delta5)*(COS(3.*xi - Dvp) + 16.*COS(2.*xi - Dvp) - 26.*COS(xi - Dvp) + 9.*COS(xi + Dvp)));
                         }
                   }
             }
@@ -1288,7 +1288,7 @@ void PointPrint(typ * X_old, int iter){
 
       int N = how_many_planet;
       int i, k;
-      int spaces = iter == 0 ? 0 : (int) floor(log10((typ) iter));
+      int spaces = iter == 0 ? 0 : (int) FLOOR(LOG10((typ) iter));
       typ a, e, parenthesis;
       typ X_new[4*how_many_planet + 1];
       typ X_uv [4*how_many_planet + 1];
@@ -1320,9 +1320,9 @@ void PointPrint(typ * X_old, int iter){
       }
       printf("lbd_%d) = (", N);
       for (i = 1; i <= N - 1; i ++){
-            printf("%.16g, ", fmod(X_buf[4*i - 3], 2.*M_PI));
+            printf(FMT16 ", ", FMOD(X_buf[4*i - 3], 2.*PI));
       }
-      printf("%.16g)\n                 ", fmod(X_buf[4*N - 3], 2.*M_PI));
+      printf(FMT16 ")\n                 ", FMOD(X_buf[4*N - 3], 2.*PI));
       for (i = 0; i < spaces; i ++){printf(" ");}
       
       /******** Printing the vrp_i ********/
@@ -1332,9 +1332,9 @@ void PointPrint(typ * X_old, int iter){
       }
       printf("vrp_%d) = (", N);
       for (i = 1; i <= N - 1; i ++){
-            printf("%.16g, ", fmod(-X_buf[4*i - 2], 2.*M_PI));
+            printf(FMT16 ", ", FMOD(-X_buf[4*i - 2], 2.*PI));
       }
-      printf("%.16g)\n                 ", fmod(-X_buf[4*N - 2], 2.*M_PI));
+      printf(FMT16 ")\n                 ", FMOD(-X_buf[4*N - 2], 2.*PI));
       for (i = 0; i < spaces; i ++){printf(" ");}
       
       /******** Printing the a_i ********/
@@ -1345,10 +1345,10 @@ void PointPrint(typ * X_old, int iter){
       printf("a_%d) ", N); for (i = 1; i <= N; i ++){printf("  ");} printf("= (");
       for (i = 1; i <= N - 1; i ++){
             a = X_buf[4*i - 1]*X_buf[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            printf("%.16g, ", a);
+            printf(FMT16 ", ", a);
       }
       a = X_buf[4*N - 1]*X_buf[4*N - 1]*(m0 + masses[N])/(G*m0*m0*masses[N]*masses[N]);
-      printf("%.16g)\n                 ", a);
+      printf(FMT16 ")\n                 ", a);
       for (i = 0; i < spaces; i ++){printf(" ");}
       
       /******** Printing the e_i ********/
@@ -1359,12 +1359,12 @@ void PointPrint(typ * X_old, int iter){
       printf("e_%d) ", N); for (i = 1; i <= N; i ++){printf("  ");} printf("= (");
       for (i = 1; i <= N - 1; i ++){
             parenthesis = 1. - X_buf[4*i]/X_buf[4*i - 1];
-            e           = sqrt(1. - parenthesis*parenthesis);
-            printf("%.16g, ", e);
+            e           = SQRT(1. - parenthesis*parenthesis);
+            printf(FMT16 ", ", e);
       }
       parenthesis = 1. - X_buf[4*N]/X_buf[4*N - 1];
-      e           = sqrt(1. - parenthesis*parenthesis);
-      printf("%.16g)\n\n", e);
+      e           = SQRT(1. - parenthesis*parenthesis);
+      printf(FMT16 ")\n\n", e);
 }
 
 
@@ -1478,7 +1478,7 @@ int EquilibriumFind(typ * X_old, int precision){
       typ X_new[4*how_many_planet + 1];
       typ X_uv [4*how_many_planet + 1];
       typ xvXu [4*how_many_planet + 1];
-      typ T_in = sqrt(4.*M_PI*M_PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
+      typ T_in = SQRT(4.*PI*PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
       typ tau = 0.5*T_in;
       typ dt[3] = {2., 1., 1.};            //Timestep in units of tau
       typ T [3] = {16000.*T_in, 32000.*T_in, 64000.*T_in};//Integration time
@@ -1497,10 +1497,10 @@ int EquilibriumFind(typ * X_old, int precision){
             nonDofReinit(X_new, xvXu);
             prec = 0.;
             for (i = 1; i <= how_many_planet; i ++){
-                  prec += fabs(xvXu[4*i - 3] - X_uv[4*i - 3]) + fabs(xvXu[4*i - 2] - X_uv[4*i - 2]) + fabs(xvXu[4*i - 1]/Lbd_0[i] - X_uv[4*i - 1]/Lbd_0[i]) + fabs(xvXu[4*i] - X_uv[4*i]);
+                  prec += FABS(xvXu[4*i - 3] - X_uv[4*i - 3]) + FABS(xvXu[4*i - 2] - X_uv[4*i - 2]) + FABS(xvXu[4*i - 1]/Lbd_0[i] - X_uv[4*i - 1]/Lbd_0[i]) + FABS(xvXu[4*i] - X_uv[4*i]);
             }
             prec /= (typ) how_many_planet;
-            printf("precision = %.16g\n", prec);
+            printf("precision = %.16g\n", (double) prec);
             for (i = 1; i <= how_many_planet; i ++){
                   X_uv[4*i - 3] = xvXu[4*i - 3];
                   X_uv[4*i - 2] = xvXu[4*i - 2];
@@ -1588,7 +1588,7 @@ void EquilibriumFollow(typ * X_old, typ dG, int Npoints, int precision){
       for (i = 1; i <= how_many_planet; i ++){
             sigOld[i] = X_new[4*i - 2];
             sig       = X_new[4*i - 2];
-            e         = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+            e         = SQRT(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
             a         = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
             fprintf(file, " %.16g %.16g %.16g %.16g", a, e, X_uv[4*i - 3], sig);
       }
@@ -1612,7 +1612,7 @@ void EquilibriumFollow(typ * X_old, typ dG, int Npoints, int precision){
             fprintf(file, "%.16g", X_uv[4*slow - 1]);
             for (i = 1; i <= how_many_planet; i ++){
                   sig  = continuousAngle(X_new[4*i - 2], sigOld[i]);
-                  e    = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+                  e    = SQRT(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
                   a    = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
                   fprintf(file, " %.16g %.16g %.16g %.16g", a, e, X_uv[4*i - 3], sig);
                   sigOld[i] = sig;
@@ -1651,8 +1651,8 @@ void EquilibriumFindUntil(typ * X_old, int precision){
       while(!success){
             X_init(X_old);
             for (i = 1; i <= how_many_planet; i ++){
-                  X_old[4*i - 3]  = rdm(0., 2.*M_PI);
-                  X_old[4*i - 2]  = rdm(0., 2.*M_PI);
+                  X_old[4*i - 3]  = rdm(0., 2.*PI);
+                  X_old[4*i - 2]  = rdm(0., 2.*PI);
                   ch = rdm(0.2, 5.);
                   X_old[4*i]     *= ch;
             }

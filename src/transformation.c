@@ -679,16 +679,16 @@ void Hamiltonian_display(){
                               
                                     if (Cppq[i][j][k] > 0.){
                                           if (k > 1){
-                                                printf("    + %.10lf", Cppq[i][j][k]);
+                                                printf("    + %.10lf", (double) Cppq[i][j][k]);
                                           }
                                           else{
-                                                printf("    %.10lf", Cppq[i][j][k]);
+                                                printf("    %.10lf", (double) Cppq[i][j][k]);
                                           }
                                     }
                                     else{
-                                          printf("    - %.10lf", -Cppq[i][j][k]);
+                                          printf("    - %.10lf", (double) (-Cppq[i][j][k]));
                                     }
-                                    how_many_backward = (int) log10(fabs(Cppq[i][j][k]));
+                                    how_many_backward = (int) LOG10(FABS(Cppq[i][j][k]));
                                     for (s = 0; s < how_many_backward; s ++){
                                           printf("\b");
                                     }

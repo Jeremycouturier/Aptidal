@@ -1,5 +1,6 @@
 In this example, we integrate the solar system composed of the Sun and eight planets.
 We use a SABAH1064 integrator and initial conditions provided in Appendix of Laskar&Gastineau (2009)
+The integration is performed in extended precision (extended_bool set to 1 in the parameters file), to prevent floating-point rounding to dominate the overall error.
 
 You can use either of the parameters files (you have to rename them to parameters.h).
 One of them uses canonical heliocentric coordinates whereas the other uses non-canonical heliocentric coordinates.

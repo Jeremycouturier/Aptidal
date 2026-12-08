@@ -14,7 +14,7 @@ vy = np.array([-4.9330576077080499E-03,-1.8498595723320826E-02,-2.90960018478996
 vz = np.array([-4.8504663887848996E-03,-8.3727680942960545E-03,-1.2615424684121190E-03,+6.3148675769632316E-03,+2.6292698127070692E-03,+1.6388979154519450E-03,+1.0373752265128999E-03,+6.1578095014691201E-04,-3.0328531274874777E-06])
 
 
-#The center of mass is not at zero because I removed Pluto. There is no point in integrating Pluto since dozens of other dwarf planets in the solar system have similar masses.
+#The center of mass is not at zero because I removed Pluto. There is no point in integrating Pluto without also integrating the dozens of other dwarf planets in the solar system with similar masses.
 com_x  = 0.
 com_y  = 0.
 com_z  = 0.

@@ -50,7 +50,7 @@ AAAAAAA                   AAAAAAA PPPPPPPPPP                 TTTTTTTTTTT       I
 /*********************************************************************/
 /******** Defining the output path. Must end with / and exist ********/
 /*********************************************************************/
-#define pth "/home/atipique/Documents/git/Aptidal/example/Numerical_integrations/solar_system/"
+#define pth "/path/towards/output/location/with/slash/at/the/end/"
 
 
 
@@ -68,6 +68,9 @@ AAAAAAA                   AAAAAAA PPPPPPPPPP                 TTTTTTTTTTT       I
 /****************************************/
 /******** Defining some booleans ********/
 /****************************************/
+
+/******** Boolean relative to floating-point precision ********/
+#define extended_bool 1      //Determines if floating-point operations are performed in extended precision (long double) or double precision. If 1, expect a factor 3 to 5 slowdown with respect to 0
 
 /******** Boolean relative to numerical simulations ********/
 #define tides_bool 0         //Determines if there are tides raised by the star on the planets in the system. See Couturier et al. (2027), Appendix B.2.3.
@@ -134,16 +137,5 @@ AAAAAAA                   AAAAAAA PPPPPPPPPP                 TTTTTTTTTTT       I
 #define dissipation_amp 18.  //When converging to a libration center with LibrationCenterFind: Above this amplitude, dissipation is used instead of frequency analysis filtering to decrease the amplitude
 #define follow_amp 22.5      //When following a family of libration centers with LibrationCenterFollow: Takes step small enough so that the new initial amplitude is smaller than this threshold.
 
-
-#define typ double           //Renaming double as typ. To color gedit, update the field <context id="types" style-ref="type"> of the file c.lang used by gedit
-                             //The idea is to allow quadruple precision in a future update.
-                             //Typical paths where this file is located are /usr/share/gtksourceview-5/language-specs or /usr/share/libgedit-gtksourceview-300/language-specs
-
-
-#if _3D_bool
-#define Nd 6
-#else
-#define Nd 4
-#endif
 
 #endif

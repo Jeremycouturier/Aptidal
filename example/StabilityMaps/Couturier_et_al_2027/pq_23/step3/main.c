@@ -122,7 +122,7 @@ int main(){
       for (i = 0; i < n_lines; i = i + 1){
             n1n2_before = data[19*i];
             pixel ++;
-            printf("\ni = %d, pixel = %d, n1/n2 = %.12g\n\n", i, pixel, n1n2_before);
+            printf("\ni = %d, pixel = %d, n1/n2 = %.12g\n\n", i, pixel, (double) n1n2_before);
             // Getting the old coordinates at the libration centers
             lbd1 = fmod(data[19*i + 7],  2.*M_PI); g1 = fmod(data[19*i + 8],  2.*M_PI); Lbd1 = data[19*i + 9];  D1 = data[19*i + 10];
             lbd2 = fmod(data[19*i + 11], 2.*M_PI); g2 = fmod(data[19*i + 12], 2.*M_PI); Lbd2 = data[19*i + 13]; D2 = data[19*i + 14];
@@ -132,7 +132,7 @@ int main(){
             lambda = data[19*i + 6];
             P = 4.*max(fabs(2.*M_PI/nu3), 2.*M_PI/lambda); //Integration length. Will never be enough at the separatrix
             Phi_lc = Lbd1/p;  Gamma = (p+q)*Lbd1/p + Lbd2;  Upsilon = Lbd1 + Lbd2 + Lbd3;
-            fprintf(file_diffusion, "%.16g %.16g %.16g %.16g %.16g %.16g %.16g", data[19*i], data[19*i + 2], data[19*i + 3], B, Phi_lc, Gamma, Upsilon);
+            fprintf(file_diffusion, FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, data[19*i], data[19*i + 2], data[19*i + 3], B, Phi_lc, Gamma, Upsilon);
             // Moving vertically from the libration center
             printf("    j = ");
             #pragma omp parallel for num_threads(36) private(Phi, Lbd1, Lbd2, Lbd3, X_old, freq, n1_1, n2_1, n3_1, n1_2, n2_2, n3_2) shared(diffusion_rate, n1n2, n3n2)
@@ -158,9 +158,9 @@ int main(){
             }
             printf("\n");
             for (j = 0; j <= 2*n_vertical; j ++){
-                  fprintf(file_diffusion, " %.16g", diffusion_rate[j]);
-                  fprintf(file_n1n2, j ? " %.16g" : "%.16g", n1n2[j]);
-                  fprintf(file_n3n2, j ? " %.16g" : "%.16g", n3n2[j]);
+                  fprintf(file_diffusion, " " FMT16, diffusion_rate[j]);
+                  fprintf(file_n1n2, j ? " " FMT16 : FMT16, n1n2[j]);
+                  fprintf(file_n3n2, j ? " " FMT16 : FMT16, n3n2[j]);
             }
             fprintf(file_diffusion, "\n");  fprintf(file_n1n2, "\n");  fprintf(file_n3n2, "\n");
             fflush(file_diffusion);  fflush(file_n1n2);  fflush(file_n3n2);

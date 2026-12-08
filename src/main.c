@@ -70,7 +70,7 @@ int main(){
 
       
       X_init(X);
-      SABAH1064(.08, 32000., 1, X);
+      SABAH1064(.08, 3200000., 1, X);
   
       deallocation();
       return 0;

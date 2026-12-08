@@ -78,26 +78,26 @@ void ell2cart(typ a, typ e, typ i, typ E, typ varpi, typ Omega, typ mu, typ * ca
       #endif
       typ X_buff,Y_buff,vX_buff,vY_buff; //Buffer for cartesian coordinates
       typ r, n;
-      typ cosE    = cos(E);
-      typ sinE    = sin(E);
-      typ cosvarpi = cos(varpi);
-      typ sinvarpi = sin(varpi);
-      typ q        = sin(i/2.)*cos(Omega);
-      typ p        = sin(i/2.)*sin(Omega);
+      typ cosE    = COS(E);
+      typ sinE    = SIN(E);
+      typ cosvarpi = COS(varpi);
+      typ sinvarpi = SIN(varpi);
+      typ q        = SIN(i/2.)*COS(Omega);
+      typ p        = SIN(i/2.)*SIN(Omega);
       typ pp       = 1. - 2.*p*p;
       typ qq       = 1. - 2.*q*q;
       typ dpq      = 2.*p*q;
       #if _3D_bool
-      typ chi      = cos(i/2.);
+      typ chi      = COS(i/2.);
       #endif
 
       /******** In the orbital plane (see e.g. Laskar & Robutel 1995) ********/
       r = a*(1. - e*cosE);
-      n = sqrt(mu/(a*a*a));
+      n = SQRT(mu/(a*a*a));
       X_buff  = a*(cosE - e);
-      Y_buff  = a*sqrt(1. - e*e)*sinE;
+      Y_buff  = a*SQRT(1. - e*e)*sinE;
       vX_buff = -n*a*a/r*sinE;
-      vY_buff = n*a*a/r*sqrt(1. - e*e)*cosE;
+      vY_buff = n*a*a/r*SQRT(1. - e*e)*cosE;
       
       /******** Rotations to convert to reference plane (see e.g. Laskar & Robutel 1995) ********/      
       X  =  X_buff*(pp*cosvarpi + dpq*sinvarpi) +  Y_buff*(dpq*cosvarpi - pp* sinvarpi);
@@ -155,13 +155,13 @@ void cart2ell(typ * cart, typ * alkhqp, typ mu){
       #endif
 
       /******** Computing the semi-major axis ********/
-      R   = sqrt(X*X + Y*Y + Z*Z);
+      R   = SQRT(X*X + Y*Y + Z*Z);
       V2  = vX*vX + vY*vY + vZ*vZ;
       AA  = R*mu/(2.*mu - R*V2); //Division by zero if the trajectory is perfectly parabolic.
       *(alkhqp + 1) = AA;
 
       /******** Normalizing the velocities (Adopting the convention of J. Laskar's 2004 lectures notes) ********/
-      SMU = sqrt(mu);
+      SMU = SQRT(mu);
       vX /= SMU;
       vY /= SMU;
       vZ /= SMU;
@@ -173,10 +173,10 @@ void cart2ell(typ * cart, typ * alkhqp, typ mu){
       C2 = Z*vX  - X*vZ;
       C3 = X*vY  - Y*vX;
       CC = C1*C1 + C2*C2 + C3*C3;
-      DC = sqrt(CC);
+      DC = SQRT(CC);
 
       /******** Computing (q, p) ********/
-      aux0          = sqrt(2.*(CC + DC*C3));
+      aux0          = SQRT(2.*(CC + DC*C3));
       *(alkhqp + 5) = (aux0 == 0. ? 0. : -C2/aux0);
       *(alkhqp + 6) = (aux0 == 0. ? 0. :  C1/aux0);
 
@@ -202,8 +202,8 @@ void cart2ell(typ * cart, typ * alkhqp, typ mu){
             H1   = -c12 + FAC1*(Z*a12 + vZ*a22);
             H2   =  c21 - FAC2*(Z*a11 + vZ*a21); //Should be equal to H1
             K2   =  c22 - FAC2*(Z*a12 + vZ*a22); //Should be equal to K1
-            if (fabs(H1 - H2) + fabs(K1 - K2) > 1.e-6){
-                  printf("Warning : Bad computation of (k,h) in function cart2ell. (K1 - K2, H1 - H2) = (%.16g, %.16g)\n", K1 - K2, H1 - H2);
+            if (FABS(H1 - H2) + FABS(K1 - K2) > 1.e-6){
+                  printf("Warning : Bad computation of (k,h) in function cart2ell. (K1 - K2, H1 - H2) = (%.16g, %.16g)\n", (double) (K1 - K2), (double) (H1 - H2));
             }
             K    = .5*(K1 + K2);
             H    = .5*(H1 + H2);
@@ -216,21 +216,21 @@ void cart2ell(typ * cart, typ * alkhqp, typ mu){
       }
       else{
             /******** Computing the mean longitude l = M + varpi ********/
-            USQA = sqrt(2./R - V2);
+            USQA = SQRT(2./R - V2);
             if ((USQA) >= 0.){ //Elliptic case
                   b12  = vX - FAC1*vZ;
                   b22  = vY - FAC2*vZ;
                   aux1 = (R*V2 - 1.)/(1. + DC*USQA);
                   sinF = -b12*R*USQA + H*aux1;
                   cosF =  b22*R*USQA + K*aux1;
-                  F    =  atan2(sinF, cosF);
+                  F    =  ATAN2(sinF, cosF);
                   *(alkhqp + 2) = F - RV*USQA;
             }
             else{ //Hyperbolic case
-                  USQA  = sqrt(-(2./R - V2));
-                  typ E = atanh(RV*USQA/(R*V2 - 1.));
-                  typ M = sqrt(K*K + H*H) * sinh(E) - E;
-                  *(alkhqp + 2) = M + atan2(H, K);
+                  USQA  = SQRT(-(2./R - V2));
+                  typ E = ATANH(RV*USQA/(R*V2 - 1.));
+                  typ M = SQRT(K*K + H*H) * SINH(E) - E;
+                  *(alkhqp + 2) = M + ATAN2(H, K);
             }
       }
 }
@@ -247,11 +247,11 @@ typ mean2eccentric(typ l, typ k, typ h){
       int imax = 20;
       typ eps, a, ca, sa, se, ce, fa, f1a, f2a, f3a, f4a, f5a, d1, d2, d3, d4, d5;
 
-      eps  = 2.*DBL_EPSILON;
+      eps  = 2.*typ_EPSILON;
       //Order 3 method
       a   = l;
-      ca  = cos(a);
-      sa  = sin(a);
+      ca  = COS(a);
+      sa  = SIN(a);
       se  = k*sa - h*ca;
       ce  = k*ca + h*sa;
       fa  = a - se - l;
@@ -263,8 +263,8 @@ typ mean2eccentric(typ l, typ k, typ h){
       d3  = -fa/(f1a + d2*(f2a + d2*f3a));
       a  += d3;
       //Order 6 method
-      ca  = cos(a);
-      sa  = sin(a);
+      ca  = COS(a);
+      sa  = SIN(a);
       se  = k*sa - h*ca;
       ce  = k*ca + h*sa;
       fa  = a - se - l;
@@ -282,15 +282,15 @@ typ mean2eccentric(typ l, typ k, typ h){
       //Checking current precision
       while (1){
             i ++;
-            ca  = cos(a);
-            sa  = sin(a);
+            ca  = COS(a);
+            sa  = SIN(a);
             se  = k*sa - h*ca;
             fa  = a - se - l;
             ce  = k*ca + h*sa;
             f1a = 1. - ce;
             d1  = -fa/f1a;
             //If precision is too low, computations are continued by iterating order 1 method
-            if (fabs(d1)/max(1., fabs(a)) > eps){
+            if (FABS(d1)/max(1., FABS(a)) > eps){
                   if (i > imax){
                         fprintf(stderr, "\nWarning: Cannot reach a satisfactory precision in function mean2eccentric.\n");
                         return a;
@@ -313,7 +313,7 @@ void prods(typ a, typ c, const typ * X, typ b, typ d, const typ * Y, typ * R, ty
       typ X1[3], X2[3], Y1[3], Y2[3], R1[3], R2[3], RR[3];
       typ u, v, temp, DR[3];
 
-      typ base = (1L<<((DBL_MANT_DIG + 1)/2)) + 1L;
+      typ base = (1L<<((typ_MANT_DIG + 1)/2)) + 1L;
     
       a1 = (a - a*base) + a*base;
       a2 = a - a1;
@@ -337,7 +337,7 @@ void prods(typ a, typ c, const typ * X, typ b, typ d, const typ * Y, typ * R, ty
       for (i = 0; i < 3; i ++){
             u = R1[i];
             v = R2[i];
-            if (fabs(u) < fabs(v)){
+            if (FABS(u) < FABS(v)){
                   temp = u;
                   u    = v;
                   v    = temp;
@@ -351,7 +351,7 @@ void prods(typ a, typ c, const typ * X, typ b, typ d, const typ * Y, typ * R, ty
       for (i = 0; i < 3; i ++){
             u = X[i];
             v = R[i];
-            if (fabs(u) < fabs(v)){
+            if (FABS(u) < FABS(v)){
                   temp = u;
                   u    = v;
                   v    = temp;
@@ -371,7 +371,7 @@ void prods(typ a, typ c, const typ * X, typ b, typ d, const typ * Y, typ * R, ty
       for (i = 0; i < 3; i ++){
             u = R1[i];
             v = R2[i];
-            if (fabs(u) < fabs(v)){
+            if (FABS(u) < FABS(v)){
                   temp = u;
                   u    = v;
                   v    = temp;
@@ -385,7 +385,7 @@ void prods(typ a, typ c, const typ * X, typ b, typ d, const typ * Y, typ * R, ty
       for (i = 0; i < 3; i ++){
             u = Y[i];
             v = S[i];
-            if (fabs(u) < fabs(v)){
+            if (FABS(u) < FABS(v)){
                   temp = u;
                   u    = v;
                   v    = temp;
@@ -406,7 +406,7 @@ void newt(typ DM, typ A, typ B, typ * const p_X, typ * const p_C, typ * const p_
 
       typ B0, B1, F, F1, X, C, S, D1, DIFF, ATEMP;
       int i, NMAX, niter;
-      typ EPS = DBL_EPSILON;
+      typ EPS = typ_EPSILON;
       NMAX = 16;
 
       F  = DM;
@@ -416,8 +416,8 @@ void newt(typ DM, typ A, typ B, typ * const p_X, typ * const p_C, typ * const p_
       
       i = 1;
       do{
-            C    = cos(X);
-            S    = sin(X);
+            C    = COS(X);
+            S    = SIN(X);
             B0   = A*S + B*C;
             B1   = A*C - B*S;
             F    = B - DM + X - B0;
@@ -425,24 +425,24 @@ void newt(typ DM, typ A, typ B, typ * const p_X, typ * const p_C, typ * const p_
             DIFF = F/F1;
             X   -= DIFF;
             i ++;
-      } while (i <= NMAX && fabs(DIFF)/max(1., fabs(X)) >= 1.5*EPS);
+      } while (i <= NMAX && FABS(DIFF)/max(1., FABS(X)) >= 1.5*EPS);
       niter = i - 1;
       if (i > NMAX){
-            /******** Switching to quadruple precision ********/
-            long typ XQ  = X;
-            long typ AQ  = A;
-            long typ BQ  = B;
-            long typ DMQ = DM;
-            long typ DIFFQ;
-            long typ EPSQ = 1.5L*EPS;
+            /******** Switching to extended precision ********/
+            long double XQ  = X;
+            long double AQ  = A;
+            long double BQ  = B;
+            long double DMQ = DM;
+            long double DIFFQ;
+            long double EPSQ = 1.5L*EPS;
             i = 1;
             do{
-                  long typ CQ  = cosl(XQ);
-                  long typ SQ  = sinl(XQ);
-                  long typ B0Q = AQ*SQ + BQ*CQ;
-                  long typ B1Q = AQ*CQ - BQ*SQ;
-                  long typ FQ  = BQ - DMQ + XQ - B0Q;
-                  long typ F1Q = 1.0L - B1Q;
+                  long double CQ  = cosl(XQ);
+                  long double SQ  = sinl(XQ);
+                  long double B0Q = AQ*SQ + BQ*CQ;
+                  long double B1Q = AQ*CQ - BQ*SQ;
+                  long double FQ  = BQ - DMQ + XQ - B0Q;
+                  long double F1Q = 1.0L - B1Q;
                   DIFFQ   = FQ/F1Q;
                   XQ     -= DIFFQ;
                   i ++;
@@ -452,37 +452,37 @@ void newt(typ DM, typ A, typ B, typ * const p_X, typ * const p_C, typ * const p_
             if (i > NMAX){
                   #ifndef __CUDACC__
                   if (bexitonerror){
-                        fprintf(stderr, "\nError: Fatal error in function newt: X = %lf, DIFF = %lf, i = %d\n", X, DIFF, i);
+                        fprintf(stderr, "\nError: Fatal error in function newt: X = %lf, DIFF = %lf, i = %d\n", (double) X, (double) DIFF, i);
                         abort();
                   }
                   else{
-                        printf("\nError: Fatal error in function newt: X = %lf, DIFF = %lf, i = %d\n", X, DIFF, i);
+                        printf("\nError: Fatal error in function newt: X = %lf, DIFF = %lf, i = %d\n", (double) X, (double) DIFF, i);
                   }
                   #endif
                   niter = -1;
             }
             else{
                   X    = XQ;
-                  B0   = A*sin(X) + B*cos(X);
-                  F1   = 1. - (A*cos(X) - B*sin(X));
+                  B0   = A*SIN(X) + B*COS(X);
+                  F1   = 1. - (A*COS(X) - B*SIN(X));
                   DIFF = 0.; //So that *EXP = F1 = F'(X) at the refined X
             }
       }
         
-      C     = cos(X);
-      S     = sin(X);
+      C     = COS(X);
+      S     = SIN(X);
       *EXP  = F1 - DIFF*B0;
-      ATEMP = sin(X*0.5);
+      ATEMP = SIN(X*0.5);
       *CM1  = -2.*ATEMP*ATEMP;    
-      #if REALTYPE==0
-      if (fabs(X) < 0.2){               
-         *SMX = ((((2623./4929724800.*X*X
-                 -97./1053360.)*X*X
-                 +59./9880.)*X*X
-                 -1./6.)*X*X*X)
+      #if typ_MANT_DIG <= 64
+      if (FABS(X) < 0.2){ //Padé approximation for sin(x) - x
+         *SMX = (((((typ) 2623./4929724800.*X*X
+                 -(typ) 97./1053360.)*X*X
+                 +(typ) 59./9880.)*X*X
+                 -(typ) 1./6.)*X*X*X)
                 /
-                ((23./326040.*X*X
-                  +7./494.)*X*X
+                (((typ) 23./326040.*X*X
+                  +(typ) 7./494.)*X*X
                   +1.
                 );
       }   
@@ -516,15 +516,15 @@ void kepsaut(typ * cart, typ mu, typ dt){
       typ cm1, smx;
       int j;
       
-      smu = sqrt(mu);
-      R   = sqrt(X[0]*X[0] + X[1]*X[1] + X[2]*X[2]);
+      smu = SQRT(mu);
+      R   = SQRT(X[0]*X[0] + X[1]*X[1] + X[2]*X[2]);
       V2  = (XD[0]*XD[0] + XD[1]*XD[1] + XD[2]*XD[2])/mu;
       XV  = (X [0]*XD[0] + X [1]*XD[1] + X [2]*XD[2])/smu;
       a   = R/(2. - R*V2);
       #if GR_bool
       dt *= 1. - 1.5*mu/(a*c_light*c_light); //See Saha&Tremaine (1994), Sect. 5
       #endif
-      sqa = sqrt(a);
+      sqa = SQRT(a);
       ce  = R*V2 - 1.;
       se  = XV/sqa;
       dm  = dt*smu/(sqa*a);
@@ -606,7 +606,7 @@ void exp_tau_LB(typ tau, typ * X_cart){
                   if (j != k){
                         Xj   = X_cart[6*j - 5];  Yj = X_cart[6*j - 4];  Zj = X_cart[6*j - 3];
                         dX   = Xk - Xj;  dY = Yk - Yj;  dZ = Zk - Zj;
-                        norm = sqrt(dX*dX + dY*dY + dZ*dZ);  norm3 = norm*norm*norm;
+                        norm = SQRT(dX*dX + dY*dY + dZ*dZ);  norm3 = norm*norm*norm;
                         X_cart[6*k - 2] -= tau*G*masses[j]*(m0 + masses[k])*dX/(norm3*m0);
                         X_cart[6*k - 1] -= tau*G*masses[j]*(m0 + masses[k])*dY/(norm3*m0);
                         X_cart[6*k]     -= tau*G*masses[j]*(m0 + masses[k])*dZ/(norm3*m0);
@@ -624,7 +624,7 @@ void exp_tau_LB(typ tau, typ * X_cart){
                   if (j != k){
                         Xj   = X_cart[4*j - 3];  Yj = X_cart[4*j - 2];
                         dX   = Xk - Xj;  dY = Yk - Yj;
-                        norm = sqrt(dX*dX + dY*dY);  norm3 = norm*norm*norm;
+                        norm = SQRT(dX*dX + dY*dY);  norm3 = norm*norm*norm;
                         X_cart[4*k - 1] -= tau*G*masses[j]*(m0 + masses[k])*dX/(norm3*m0);
                         X_cart[4*k]     -= tau*G*masses[j]*(m0 + masses[k])*dY/(norm3*m0);
                   }
@@ -676,7 +676,7 @@ void exp_tau_LHt(typ * X_cart, typ tau, int planet){
       /******** Modifies the speeds and spins due to tides  ********/
       /******** Tides are dissipative, a RK1 is enough      ********/
       /******** Speeds in Couturier et al. (2027), Appendix ********/
-      /******** B.2.3 are heliocentric. Here, we use the    ********/
+      /******** C.2.3 are heliocentric. Here, we use the    ********/
       /******** barycentric speed with a factor m/beta,     ********/
       /******** yielding an unimportant O(epsilon) error    ********/
 
@@ -791,7 +791,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       typ c1, c2, c3, c4, c5, c6, d1, d2, d3, d4, d5;
       typ progress, previous_progress, threshold;
       typ alkhqp[7];
-      typ T_in = sqrt(4.*M_PI*M_PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
+      typ T_in = SQRT(4.*PI*PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
       int continuous = tau*((typ) output_step) <= .49*T_in ? 1 : 0;
       #if !tides_bool && !GR_bool
       typ H0;
@@ -800,7 +800,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       /******** Finding the number of decimals of the timestep ********/
       n_dec = 0;
       ten = 1.;
-      while (n_dec < 15 && tau*ten - floor(tau*ten) > 8.*DBL_EPSILON){
+      while (n_dec < 15 && (double) tau*(double) ten - FLOOR((double) tau*(double) ten) > 8.*DBL_EPSILON){
             n_dec ++;
             ten *= 10.;
       }
@@ -823,7 +823,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       #else
       strcat(file_path, "_"); strcat(resume_path, "_");
       #endif
-      sprintf(tautau, taustr, tau);
+      sprintf(tautau, taustr, (double) tau);
       strcat(file_path, tautau); strcat(resume_path, tautau);
       strcat(resume_path, "_resume");
       strcat(file_path, ".txt");
@@ -842,7 +842,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       /******** Finding the number of decimals of output_step*timestep ********/
       n_dec = 0;
       ten = 1.;
-      while (n_dec < 15 && ((typ) output_step)*tau*ten - floor(((typ) output_step)*tau*ten) > 8.*DBL_EPSILON){
+      while (n_dec < 15 && ((double) output_step)*(double) tau*(double) ten - FLOOR(((double) output_step)*(double) tau*(double) ten) > 8.*DBL_EPSILON){
             n_dec ++;
             ten *= 10.;
       }
@@ -850,32 +850,27 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       else if (n_dec== 4){strcpy(taustr, "%.4lf");}  else if (n_dec== 5){strcpy(taustr, "%.5lf");}  else if (n_dec== 6){strcpy(taustr, "%.6lf");}  else if (n_dec== 7){strcpy(taustr, "%.7lf");}
       else if (n_dec== 8){strcpy(taustr, "%.8lf");}  else if (n_dec== 9){strcpy(taustr, "%.9lf");}  else if (n_dec==10){strcpy(taustr, "%.10lf");} else if (n_dec==11){strcpy(taustr, "%.11lf");}
       else if (n_dec==12){strcpy(taustr, "%.12lf");} else if (n_dec==13){strcpy(taustr, "%.13lf");} else if (n_dec==14){strcpy(taustr, "%.14lf");} else               {strcpy(taustr, "%.15lf");}
-      strcpy(taustr2, taustr); strcat(taustr2, " %.16g");
+      strcpy(taustr2, taustr); strcat(taustr2, " " FMT16);
       
       /******** Initializing coefficients (Laskar & Robutel, 2001, Table 1) ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.; c5 = 0.; c6 = 0.; d1 = 0.;  d2 = 0.;  d3 = 0.; d4 = 0.; d5 = 0.;
-      if      (n == 1){c1 = .5;                   d1 = 1.;}
-      else if (n == 2){c1 = .5 - sqrt(3.)/6.;     d1 = .5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = .5 - sqrt(15.)/10.;   d1 = 5./18.;               c2 = sqrt(15.)/10.;        d2 = 4./9.;}
-      else if (n == 4){c1 = .0694318442029737124; d1 = .1739274225687269287; c2 = .2605776340045981552; d2 = .3260725774312730713; c3 = .3399810435848562648;}
-      else if (n == 5){c1 = .0469100770306680036; d1 = .1184634425280945438; c2 = .1838552679164904509; d2 = .2393143352496832340; c3 = .2692346550528415455;
-                       d3 = 64./225.;}
-      else if (n == 6){c1 = .0337652428984239861; d1 = .0856622461895851725; c2 = .1356300638684437571; d2 = .1803807865240693038; c3 = .2112951001915338025;
-                       d3 = .2339569672863455237; c4 = .2386191860831969086;}
-      else if (n == 7){c1 = .0254460438286207377; d1 = .0647424830844348466; c2 = .1037883633716820423; d2 = .1398526957446383340; c3 = .1678430171109986365;
-                       d3 = .1909150252525594725; c4 = .2029225756886985835; d4 = 256./1225.;}
-      else if (n == 8){c1 = .0198550717512318842; d1 = .0506142681451881296; c2 = .0818116895419547460; d2 = .1111905172266872353; c3 = .1355670337486488769;
-                       d3 = .1568533229389436437; c4 = .1710488837103395904; d4 = .1813418916891809915; c5 = .1834346424956498049;}
-      else if (n == 9){c1 = .0159198802461869551; d1 = .0406371941807872060; c2 = .0660645660904951478; d2 = .0903240803474287020; c3 = .1113298373130226985;
-                       d3 = .1303053482014677312; c4 = .1445590046483907341; d4 = .1561735385200014200; c5 = .1621267117019044645; d5 = 16384./99225.;}
-      else if (n ==10){c1 = .0130467357414141400; d1 = .0333356721543440688; c2 = .0544215809140936047; d2 = .0747256745752902966; c3 = .0928268991949800522;
-                       d3 = .1095431812579910220; c4 = .1230070870848886077; d4 = .1346333596549981775; c5 = .1422605275738079900; d5 = .1477621123573764351;
-                       c6 = .1488743389816312109;}
+      if      (n == 1){c1 = SABAn_c1_1;  d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2;  d1 = SABAn_d1_2;  c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3;  d1 = SABAn_d1_3;  c2 = SABAn_c2_3;  d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4;  d1 = SABAn_d1_4;  c2 = SABAn_c2_4;  d2 = SABAn_d2_4;  c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5;  d1 = SABAn_d1_5;  c2 = SABAn_c2_5;  d2 = SABAn_d2_5;  c3 = SABAn_c3_5;  d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6;  d1 = SABAn_d1_6;  c2 = SABAn_c2_6;  d2 = SABAn_d2_6;  c3 = SABAn_c3_6;  d3 = SABAn_d3_6;  c4 = SABAn_c4_6;}
+      else if (n == 7){c1 = SABAn_c1_7;  d1 = SABAn_d1_7;  c2 = SABAn_c2_7;  d2 = SABAn_d2_7;  c3 = SABAn_c3_7;  d3 = SABAn_d3_7;  c4 = SABAn_c4_7;  d4 = SABAn_d4_7;}
+      else if (n == 8){c1 = SABAn_c1_8;  d1 = SABAn_d1_8;  c2 = SABAn_c2_8;  d2 = SABAn_d2_8;  c3 = SABAn_c3_8;  d3 = SABAn_d3_8;  c4 = SABAn_c4_8;  d4 = SABAn_d4_8;  c5 = SABAn_c5_8;}
+      else if (n == 9){c1 = SABAn_c1_9;  d1 = SABAn_d1_9;  c2 = SABAn_c2_9;  d2 = SABAn_d2_9;  c3 = SABAn_c3_9;  d3 = SABAn_d3_9;  c4 = SABAn_c4_9;  d4 = SABAn_d4_9;  c5 = SABAn_c5_9;
+                       d5 = SABAn_d5_9;}
+      else if (n ==10){c1 = SABAn_c1_10; d1 = SABAn_d1_10; c2 = SABAn_c2_10; d2 = SABAn_d2_10; c3 = SABAn_c3_10; d3 = SABAn_d3_10; c4 = SABAn_c4_10; d4 = SABAn_d4_10; c5 = SABAn_c5_10;
+                       d5 = SABAn_d5_10; c6 = SABAn_c6_10;}
       else{fprintf(stderr, "\nError: n must be between 1 and 10 in function SABAn.\n");  abort();}
 
       /******** Checking validity of coefficients ********/
-      if (fabs(2.*c1 + (n == 2 ? 1. : 2.)*c2 + (n == 4 ? 1. : 2.)*c3 + (n == 6 ? 1. : 2.)*c4 + (n == 8 ? 1. : 2.)*c5 + c6 - 1.) > 4.*DBL_EPSILON
-      || fabs((n == 1 ? 1. : 2.)*d1 + (n == 3 ? 1. : 2.)*d2 + (n == 5 ? 1. : 2.)*d3 + (n == 7 ? 1. : 2.)*d4 + (n == 9 ? 1. : 2.)*d5 - 1.) > 4.*DBL_EPSILON){
+      if (FABS(2.*c1 + (n == 2 ? 1. : 2.)*c2 + (n == 4 ? 1. : 2.)*c3 + (n == 6 ? 1. : 2.)*c4 + (n == 8 ? 1. : 2.)*c5 + c6 - 1.) > 4.*DBL_EPSILON
+      || FABS((n == 1 ? 1. : 2.)*d1 + (n == 3 ? 1. : 2.)*d2 + (n == 5 ? 1. : 2.)*d3 + (n == 7 ? 1. : 2.)*d4 + (n == 9 ? 1. : 2.)*d5 - 1.) > 4.*DBL_EPSILON){
             fprintf(stderr, "\nError: The sum of the coefficients does not seem to be 1 in function SABAn.\n");
             abort();
       }
@@ -884,10 +879,10 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       for (i = 1; i <= how_many_planet; i ++){
             mu = G*(m0 + masses[i]);
             a  = X_old[Nd*i - 1]*X_old[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
+            e  = SQRT(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
             vp = -X_old[Nd*i - 2];
             M  =  X_old[Nd*i - 3] - vp;
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             lbdOld[i] = X_old[Nd*i - 3];  gOld[i] = X_old[Nd*i - 2];
             #if _3D_bool
             I  = X_old[Nd*i - 5]; //X_old = (I, Omega, lbd, -vrp, Lbd, D) in 3D case
@@ -908,7 +903,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
       #endif
 
       /******** Integrating ********/
-      N_step = (long int) ceil(T/tau);
+      N_step = (long int) CEIL((double) T/(double) tau);
       threshold = N_step > 1073741824 ? .001 : .01; //For long simulations, displaying progress every 0.1%. For short simulations, displaying progress every 1%.
       previous_progress = 0.;
       for (iter = 0; iter < N_step; iter ++){
@@ -1013,7 +1008,7 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                         fprintf(file, "\n");
                   }
                   H = Hamiltonian(X_buff);
-                  fprintf(file, taustr2, tau*(typ) iter, H); 
+                  fprintf(file, taustr2, (double) (tau*(typ) iter), H); 
                   #if !canon_output_bool
                   canonical2nonCanonical(X_buff);
                   #endif
@@ -1021,51 +1016,51 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                         beta = m0*masses[i]/(m0 + masses[i]);
                         mu   = G*(m0 + masses[i]);
                         cart2ell(X_buff + Nd*i - Nd, alkhqp, mu);
-                        e    = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                        e    = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                         if (continuous){
                               lbd = continuousAngle(alkhqp[2],                  lbdOld[i]);
-                              g   = continuousAngle(-atan2(alkhqp[4], alkhqp[3]), gOld[i]);
+                              g   = continuousAngle(-ATAN2(alkhqp[4], alkhqp[3]), gOld[i]);
                               lbdOld[i] = lbd;  gOld[i] = g;
                               #if _3D_bool
-                              Om  = continuousAngle(atan2(alkhqp[6], alkhqp[5]), OmOld[i]);
+                              Om  = continuousAngle(ATAN2(alkhqp[6], alkhqp[5]), OmOld[i]);
                               OmOld[i] = Om;
                               #endif
                         }
                         else{
                               lbd = alkhqp[2];
-                              g   = -atan2(alkhqp[4], alkhqp[3]);
+                              g   = -ATAN2(alkhqp[4], alkhqp[3]);
                               #if _3D_bool
-                              Om  = atan2(alkhqp[6], alkhqp[5]);
+                              Om  = ATAN2(alkhqp[6], alkhqp[5]);
                               #endif
                         }
                         if (how_many_resonant == 0){
                               #if _3D_bool
-                              I = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-                              fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g", alkhqp[1], e, I, lbd, g, Om);
+                              I = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, alkhqp[1], e, I, lbd, g, Om);
                               #else
-                              fprintf(file, " %.16g %.16g %.16g %.16g", alkhqp[1], e, lbd, g);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16, alkhqp[1], e, lbd, g);
                               #endif
                         }
                         else{
                               #if _3D_bool
-                              X_buff[Nd*i - 5] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                              X_buff[Nd*i - 5] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
                               X_buff[Nd*i - 4] = Om;
                               #endif
                               X_buff[Nd*i - 3] = lbd;
                               X_buff[Nd*i - 2] = g;
-                              X_buff[Nd*i - 1] = beta*sqrt(mu*alkhqp[1]);
-                              X_buff[Nd*i]     = X_buff[Nd*i - 1]*(1. - sqrt(1. - e*e));
+                              X_buff[Nd*i - 1] = beta*SQRT(mu*alkhqp[1]);
+                              X_buff[Nd*i]     = X_buff[Nd*i - 1]*(1. - SQRT(1. - e*e));
                         }
                   }
                   if (how_many_resonant != 0){
                         old2new(X_buff, X_new, X_uv);             // (lbd_j, -vrp_j; Lbd_j, D_j) --> (phi_j, v_j; Phi_j, u_j)
                         for (i = 1; i <= how_many_planet; i ++){
-                              e   = sqrt(1. - (1. - X_buff[Nd*i]/X_buff[Nd*i - 1])*(1. - X_buff[Nd*i]/X_buff[Nd*i - 1]));
+                              e   = SQRT(1. - (1. - X_buff[Nd*i]/X_buff[Nd*i - 1])*(1. - X_buff[Nd*i]/X_buff[Nd*i - 1]));
                               a   = X_buff[Nd*i - 1]*X_buff[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
                               #if _3D_bool
-                              fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g", a, e, X_buff[Nd*i - 5], X_new[Nd*i - 3], X_new[Nd*i - 2], X_buff[Nd*i - 4]);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_buff[Nd*i - 5], X_new[Nd*i - 3], X_new[Nd*i - 2], X_buff[Nd*i - 4]);
                               #else
-                              fprintf(file, " %.16g %.16g %.16g %.16g", a, e, X_new[Nd*i - 3], X_new[Nd*i - 2]);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_new[Nd*i - 3], X_new[Nd*i - 2]);
                               #endif
                         }
                   }
@@ -1237,10 +1232,10 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
             if (progress - previous_progress > threshold){
                   previous_progress = progress;
                   if (N_step > 1073741824){
-                        printf("\rprogress = %.1lf %%", 100.*progress);
+                        printf("\rprogress = %.1lf %%", (double) (100.*progress));
                   }
                   else{
-                        printf("\rprogress = %.0lf %%", 100.*progress);
+                        printf("\rprogress = %.0lf %%", (double) (100.*progress));
                   }
                   for (i = 1; i <= Nd*how_many_planet; i ++){ //Filling the buffer with the current state of the simulation
                         X_buff[i] = X_cart[i];
@@ -1251,11 +1246,11 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                   }
                   #if !tides_bool && !GR_bool
                   H = Hamiltonian(X_buff);
-                  printf(", Relative variation of the Hamiltonian = 10^%.4lf", log10(fabs((H-H0)/H0)));
+                  printf(", Relative variation of the Hamiltonian = 10^%.4lf", (double) (LOG10(FABS((H-H0)/H0))));
                   #elif tides_bool
                   get_n(X_buff, ns);
                   for (i = 1; i < how_many_planet; i ++){
-                        printf(", n_%d/n_%d = %.6lf", i, i + 1, ns[i]/ns[i + 1]);
+                        printf(", n_%d/n_%d = %.6lf", i, i + 1, (double) (ns[i]/ns[i + 1]));
                   }
                   #endif
                   printf("              ");
@@ -1276,15 +1271,15 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                         mu   = G*(m0 + masses[i]);
                         cart2ell(X_buff + Nd*i - Nd, alkhqp, mu);
                         planet_a[i] = alkhqp[1];
-                        planet_e[i] = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                        planet_e[i] = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                         planet_l[i] = alkhqp[2];
-                        planet_v[i] = atan2(alkhqp[4], alkhqp[3]);
+                        planet_v[i] = ATAN2(alkhqp[4], alkhqp[3]);
                         #if _3D_bool
-                        planet_I[i] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-                        planet_O[i] = atan2(alkhqp[6], alkhqp[5]);
+                        planet_I[i] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                        planet_O[i] = ATAN2(alkhqp[6], alkhqp[5]);
                         #endif
                   }
-                  fprintf(resume, "\nIn order to resume the simulation at time t = %.17g, set the file parameters.h as:\n", tau * (typ) (iter + 1));
+                  fprintf(resume, "\nIn order to resume the simulation at time t = " FMT_RESUME ", set the file parameters.h as:\n", tau * (typ) (iter + 1));
                   #if (toInvar_bool && _3D_bool)
                   fprintf(resume, "\n#define toInvar_bool 0");
                   fprintf(resume, " //Determines if the system is rotated so that the orbital angular momentum points in the z-direction. Irrelevant if _3D_bool is 0. Planet's rotations are not rotated.\n");
@@ -1294,39 +1289,39 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                   #endif
                   fprintf(resume, "\n#define ellip_input_bool 1\n");
                   fprintf(resume, "\n#define body_sma {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_a[i]);} fprintf(resume, "%.17g", planet_a[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_a[i]);} fprintf(resume, FMT_RESUME, planet_a[how_many_planet]);
                   fprintf(resume, "} //Initial semi-major axes of the planets.\n");
                   fprintf(resume, "#define body_ecc {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_e[i]);} fprintf(resume, "%.17g", planet_e[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_e[i]);} fprintf(resume, FMT_RESUME, planet_e[how_many_planet]);
                   fprintf(resume, "} //Initial eccentricities of the planets.\n");
                   fprintf(resume, "#define body_lambda {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_l[i]);} fprintf(resume, "%.17g", planet_l[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_l[i]);} fprintf(resume, FMT_RESUME, planet_l[how_many_planet]);
                   fprintf(resume, "} //Initial mean longitudes of the planets.\n");
                   fprintf(resume, "#define body_varpi {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_v[i]);} fprintf(resume, "%.17g", planet_v[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_v[i]);} fprintf(resume, FMT_RESUME, planet_v[how_many_planet]);
                   fprintf(resume, "} //Initial longitudes of the periapses of the planets.\n");
                   #if _3D_bool
                   fprintf(resume, "\n#define body_inc {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_I[i]);} fprintf(resume, "%.17g", planet_I[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_I[i]);} fprintf(resume, FMT_RESUME, planet_I[how_many_planet]);
                   fprintf(resume, "} //Initial inclinations of the planets in radians.\n");
                   fprintf(resume, "#define body_Omeg {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_O[i]);} fprintf(resume, "%.17g", planet_O[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_O[i]);} fprintf(resume, FMT_RESUME, planet_O[how_many_planet]);
                   fprintf(resume, "} //Initial longitudes of the ascending node of the planets in radians.\n");
                   #endif
                   #if tides_bool
                   #if _3D_bool
                   fprintf(resume, "\n#define body_Omegx {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omx[i]);} fprintf(resume, "%.17g", Omx[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omx[i]);} fprintf(resume, FMT_RESUME, Omx[how_many_planet]);
                   fprintf(resume, "} //x-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   fprintf(resume, "#define body_Omegy {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omy[i]);} fprintf(resume, "%.17g", Omy[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omy[i]);} fprintf(resume, FMT_RESUME, Omy[how_many_planet]);
                   fprintf(resume, "} //y-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   fprintf(resume, "#define body_Omegz {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omz[i]);} fprintf(resume, "%.17g", Omz[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omz[i]);} fprintf(resume, FMT_RESUME, Omz[how_many_planet]);
                   fprintf(resume, "} //z-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   #else
                   fprintf(resume, "\n#define body_Omega {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omg[i]);} fprintf(resume, "%.17g", Omg[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omg[i]);} fprintf(resume, FMT_RESUME, Omg[how_many_planet]);
                   fprintf(resume, "} //Initial sideral rotation of the planets, in radians/unit of time.\n");
                   #endif
                   #endif
@@ -1345,28 +1340,28 @@ void SABAn(typ tau, typ T, int output_step, typ * X_old, int n){
                   yi  = X_cart[Nd*i - 2 - 2*_3D_bool];
                   #if _3D_bool
                   zi  = X_cart[Nd*i - 3];
-                  ri  = sqrt(xi*xi + yi*yi + zi*zi);
+                  ri  = SQRT(xi*xi + yi*yi + zi*zi);
                   #else
-                  ri  = sqrt(xi*xi + yi*yi);
+                  ri  = SQRT(xi*xi + yi*yi);
                   #endif
-                  RHi = ri*pow(masses[i]/(3.*m0), 1./3.);
+                  RHi = ri*POW(masses[i]/(3.*m0), (typ) 1./3.);
                   for (j = i + 1; j <= how_many_planet; j ++){
                         xj  = X_cart[Nd*j - 3 - 2*_3D_bool];
                         yj  = X_cart[Nd*j - 2 - 2*_3D_bool];
                         #if _3D_bool
                         zj  = X_cart[Nd*j - 3];
-                        rj  = sqrt(xj*xj + yj*yj + zj*zj);
+                        rj  = SQRT(xj*xj + yj*yj + zj*zj);
                         #else
-                        rj  = sqrt(xj*xj + yj*yj);
+                        rj  = SQRT(xj*xj + yj*yj);
                         #endif
-                        RHj = rj*pow(masses[j]/(3.*m0), 1./3.);
+                        RHj = rj*POW(masses[j]/(3.*m0), (typ) 1./3.);
                         dx  = xi - xj;
                         dy  = yi - yj;
                         #if _3D_bool
                         dz  = zi - zj;
-                        d   = sqrt(dx*dx + dy*dy + dz*dz);
+                        d   = SQRT(dx*dx + dy*dy + dz*dz);
                         #else
-                        d   = sqrt(dx*dx + dy*dy);
+                        d   = SQRT(dx*dx + dy*dy);
                         #endif
                         if (d < RHi + RHj){
                               printf("\nError: Planets %d and %d are in each other Hill sphere. Ending integration now.\n", i, j);
@@ -1425,7 +1420,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       typ c1, c2, c3, c4, c5, d1, d2, d3, d4, d5;
       typ progress, previous_progress, threshold;
       typ alkhqp[7];
-      typ T_in = sqrt(4.*M_PI*M_PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
+      typ T_in = SQRT(4.*PI*PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
       int continuous = tau*((typ) output_step) <= .49*T_in ? 1 : 0;
       #if !tides_bool && !GR_bool
       typ H0;
@@ -1434,7 +1429,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       /******** Finding the number of decimals of the timestep ********/
       n_dec = 0;
       ten = 1.;
-      while (n_dec < 15 && tau*ten - floor(tau*ten) > 8.*DBL_EPSILON){
+      while (n_dec < 15 && (double) tau*(double) ten - FLOOR((double) tau*(double) ten) > 8.*DBL_EPSILON){
             n_dec ++;
             ten *= 10.;
       }
@@ -1455,7 +1450,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       #else
       strcat(file_path, "_"); strcat(resume_path, "_");
       #endif
-      sprintf(tautau, taustr, tau);
+      sprintf(tautau, taustr, (double) tau);
       strcat(file_path, tautau); strcat(resume_path, tautau);
       strcat(resume_path, "_resume");
       strcat(file_path, ".txt");
@@ -1474,7 +1469,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       /******** Finding the number of decimals of output_step*timestep ********/
       n_dec = 0;
       ten = 1.;
-      while (n_dec < 15 && ((typ) output_step)*tau*ten - floor(((typ) output_step)*tau*ten) > 8.*DBL_EPSILON){
+      while (n_dec < 15 && ((double) output_step)*(double) tau*(double) ten - FLOOR(((double) output_step)*(double) tau*(double) ten) > 8.*DBL_EPSILON){
             n_dec ++;
             ten *= 10.;
       }
@@ -1482,14 +1477,14 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       else if (n_dec== 4){strcpy(taustr, "%.4lf");}  else if (n_dec== 5){strcpy(taustr, "%.5lf");}  else if (n_dec== 6){strcpy(taustr, "%.6lf");}  else if (n_dec== 7){strcpy(taustr, "%.7lf");}
       else if (n_dec== 8){strcpy(taustr, "%.8lf");}  else if (n_dec== 9){strcpy(taustr, "%.9lf");}  else if (n_dec==10){strcpy(taustr, "%.10lf");} else if (n_dec==11){strcpy(taustr, "%.11lf");}
       else if (n_dec==12){strcpy(taustr, "%.12lf");} else if (n_dec==13){strcpy(taustr, "%.13lf");} else if (n_dec==14){strcpy(taustr, "%.14lf");} else               {strcpy(taustr, "%.15lf");}
-      strcpy(taustr2, taustr); strcat(taustr2, " %.16g");
+      strcpy(taustr2, taustr); strcat(taustr2, " " FMT16);
       
       /******** Initializing coefficients (Blanes et al, 2013, Table 4) ********/
-      c1 = .04731908697653382270; c2 = .26511052357487851595; c3 = -.00997652288381124084; c4 = -.05992919973494155126; c5 = .25747611206734045345;
-      d1 = .11968846245853220353; d2 = .37529558553793742504; d3 = -.46845934183259937836; d4 =  .33513973427558970104; d5 = .27667111912108009750;
+      c1 = SABAH1064_c1; c2 = SABAH1064_c2; c3 = SABAH1064_c3; c4 = SABAH1064_c4; c5 = SABAH1064_c5;
+      d1 = SABAH1064_d1; d2 = SABAH1064_d2; d3 = SABAH1064_d3; d4 = SABAH1064_d4; d5 = SABAH1064_d5;
       
       /******** Checking validity of coefficients ********/
-      if (fabs(2.*(c3 + c1 + c4 + c5 + c2) - 1.) > 2.*DBL_EPSILON || fabs(d5 + 2.*(d1 + d4 + d2 + d3) - 1.) > 2.*DBL_EPSILON){
+      if (FABS(2.*(c3 + c1 + c4 + c5 + c2) - 1.) > 2.*DBL_EPSILON || FABS(d5 + 2.*(d1 + d4 + d2 + d3) - 1.) > 2.*DBL_EPSILON){
             fprintf(stderr, "\nError: The sum of the coefficients does not seem to be 1 in function SABAH1064.\n");
             abort();
       }
@@ -1498,10 +1493,10 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       for (i = 1; i <= how_many_planet; i ++){
             mu = G*(m0 + masses[i]);
             a  = X_old[Nd*i - 1]*X_old[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
+            e  = SQRT(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
             vp = -X_old[Nd*i - 2];
             M  =  X_old[Nd*i - 3] - vp;
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             lbdOld[i] = X_old[Nd*i - 3];  gOld[i] = X_old[Nd*i - 2];
             #if _3D_bool
             I  = X_old[Nd*i - 5]; //X_old = (I, Omega, lbd, -vrp, Lbd, D) in 3D case
@@ -1522,7 +1517,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
       #endif
 
       /******** Integrating ********/
-      N_step = (long int) ceil(T/tau);
+      N_step = (long int) CEIL((double) T/(double) tau);
       threshold = N_step > 1073741824 ? .001 : .01; //For long simulations, displaying progress every 0.1%. For short simulations, displaying progress every 1%.
       previous_progress = 0.;
       for (iter = 0; iter < N_step; iter ++){
@@ -1606,7 +1601,7 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                         fprintf(file, "\n");
                   }
                   H = Hamiltonian(X_buff);
-                  fprintf(file, taustr2, tau*(typ) iter, H);
+                  fprintf(file, taustr2, (double) (tau*(typ) iter), H);
                   #if !canon_output_bool
                   canonical2nonCanonical(X_buff);
                   #endif
@@ -1614,51 +1609,51 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                         beta = m0*masses[i]/(m0 + masses[i]);
                         mu   = G*(m0 + masses[i]);
                         cart2ell(X_buff + Nd*i - Nd, alkhqp, mu);
-                        e    = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                        e    = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                         if (continuous){
                               lbd = continuousAngle(alkhqp[2],                  lbdOld[i]);
-                              g   = continuousAngle(-atan2(alkhqp[4], alkhqp[3]), gOld[i]);
+                              g   = continuousAngle(-ATAN2(alkhqp[4], alkhqp[3]), gOld[i]);
                               lbdOld[i] = lbd;  gOld[i] = g;
                               #if _3D_bool
-                              Om  = continuousAngle(atan2(alkhqp[6], alkhqp[5]), OmOld[i]);
+                              Om  = continuousAngle(ATAN2(alkhqp[6], alkhqp[5]), OmOld[i]);
                               OmOld[i] = Om;
                               #endif
                         }
                         else{
                               lbd = alkhqp[2];
-                              g   = -atan2(alkhqp[4], alkhqp[3]);
+                              g   = -ATAN2(alkhqp[4], alkhqp[3]);
                               #if _3D_bool
-                              Om  = atan2(alkhqp[6], alkhqp[5]);
+                              Om  = ATAN2(alkhqp[6], alkhqp[5]);
                               #endif
                         }
                         if (how_many_resonant == 0){
                               #if _3D_bool
-                              I = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-                              fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g", alkhqp[1], e, I, lbd, g, Om);
+                              I = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, alkhqp[1], e, I, lbd, g, Om);
                               #else
-                              fprintf(file, " %.16g %.16g %.16g %.16g", alkhqp[1], e, lbd, g);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16, alkhqp[1], e, lbd, g);
                               #endif
                         }
                         else{
                               #if _3D_bool
-                              X_buff[Nd*i - 5] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                              X_buff[Nd*i - 5] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
                               X_buff[Nd*i - 4] = Om;
                               #endif
                               X_buff[Nd*i - 3] = lbd;
                               X_buff[Nd*i - 2] = g;
-                              X_buff[Nd*i - 1] = beta*sqrt(mu*alkhqp[1]);
-                              X_buff[Nd*i]     = X_buff[Nd*i - 1]*(1. - sqrt(1. - e*e));
+                              X_buff[Nd*i - 1] = beta*SQRT(mu*alkhqp[1]);
+                              X_buff[Nd*i]     = X_buff[Nd*i - 1]*(1. - SQRT(1. - e*e));
                         }
                   }
                   if (how_many_resonant != 0){
                         old2new(X_buff, X_new, X_uv);             // (lbd_j, -vrp_j; Lbd_j, D_j) -> (phi_j, v_j; Phi_j, u_j)
                         for (i = 1; i <= how_many_planet; i ++){
-                              e   = sqrt(1. - (1. - X_buff[Nd*i]/X_buff[Nd*i - 1])*(1. - X_buff[Nd*i]/X_buff[Nd*i - 1]));
+                              e   = SQRT(1. - (1. - X_buff[Nd*i]/X_buff[Nd*i - 1])*(1. - X_buff[Nd*i]/X_buff[Nd*i - 1]));
                               a   = X_buff[Nd*i - 1]*X_buff[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
                               #if _3D_bool
-                              fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g", a, e, X_buff[Nd*i - 5], X_new[Nd*i - 3], X_new[Nd*i - 2], X_buff[Nd*i - 4]);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_buff[Nd*i - 5], X_new[Nd*i - 3], X_new[Nd*i - 2], X_buff[Nd*i - 4]);
                               #else
-                              fprintf(file, " %.16g %.16g %.16g %.16g", a, e, X_new[Nd*i - 3], X_new[Nd*i - 2]);
+                              fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_new[Nd*i - 3], X_new[Nd*i - 2]);
                               #endif
                         }
                   }
@@ -1751,10 +1746,10 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
             if (progress - previous_progress > threshold){
                   previous_progress = progress;
                   if (N_step > 1073741824){
-                        printf("\rprogress = %.1lf %%", 100.*progress);
+                        printf("\rprogress = %.1lf %%", (double) (100.*progress));
                   }
                   else{
-                        printf("\rprogress = %.0lf %%", 100.*progress);
+                        printf("\rprogress = %.0lf %%", (double) (100.*progress));
                   }
                   for (i = 1; i <= Nd*how_many_planet; i ++){ //Filling the buffer with the current state of the simulation
                         X_buff[i] = X_cart[i];
@@ -1765,11 +1760,11 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                   }
                   #if !tides_bool && !GR_bool
                   H = Hamiltonian(X_buff);
-                  printf(", Relative variation of the Hamiltonian = 10^%.4lf", log10(fabs((H-H0)/H0)));
+                  printf(", Relative variation of the Hamiltonian = 10^%.4lf", (double) (LOG10(FABS((H-H0)/H0))));
                   #elif tides_bool
                   get_n(X_buff, ns);
                   for (i = 1; i < how_many_planet; i ++){
-                        printf(", n_%d/n_%d = %.6lf", i, i + 1, ns[i]/ns[i + 1]);
+                        printf(", n_%d/n_%d = %.6lf", i, i + 1, (double) (ns[i]/ns[i + 1]));
                   }
                   #endif
                   printf("              ");
@@ -1790,15 +1785,15 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                         mu   = G*(m0 + masses[i]);
                         cart2ell(X_buff + Nd*i - Nd, alkhqp, mu);
                         planet_a[i] = alkhqp[1];
-                        planet_e[i] = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                        planet_e[i] = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                         planet_l[i] = alkhqp[2];
-                        planet_v[i] = atan2(alkhqp[4], alkhqp[3]);
+                        planet_v[i] = ATAN2(alkhqp[4], alkhqp[3]);
                         #if _3D_bool
-                        planet_I[i] = 2.*asin(sqrt(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
-                        planet_O[i] = atan2(alkhqp[6], alkhqp[5]);
+                        planet_I[i] = 2.*ASIN(SQRT(alkhqp[5]*alkhqp[5] + alkhqp[6]*alkhqp[6]));
+                        planet_O[i] = ATAN2(alkhqp[6], alkhqp[5]);
                         #endif
                   }
-                  fprintf(resume, "\nIn order to resume the simulation at time t = %.17g, set the file parameters.h as:\n", tau * (typ) (iter + 1));
+                  fprintf(resume, "\nIn order to resume the simulation at time t = " FMT_RESUME ", set the file parameters.h as:\n", tau * (typ) (iter + 1));
                   #if (toInvar_bool && _3D_bool)
                   fprintf(resume, "\n#define toInvar_bool 0");
                   fprintf(resume, " //Determines if the system is rotated so that the orbital angular momentum points in the z-direction. Irrelevant if _3D_bool is 0. Planet's rotations are not rotated.\n");
@@ -1808,39 +1803,39 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                   #endif
                   fprintf(resume, "\n#define ellip_input_bool 1\n");
                   fprintf(resume, "\n#define body_sma {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_a[i]);} fprintf(resume, "%.17g", planet_a[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_a[i]);} fprintf(resume, FMT_RESUME, planet_a[how_many_planet]);
                   fprintf(resume, "} //Initial semi-major axes of the planets.\n");
                   fprintf(resume, "#define body_ecc {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_e[i]);} fprintf(resume, "%.17g", planet_e[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_e[i]);} fprintf(resume, FMT_RESUME, planet_e[how_many_planet]);
                   fprintf(resume, "} //Initial eccentricities of the planets.\n");
                   fprintf(resume, "#define body_lambda {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_l[i]);} fprintf(resume, "%.17g", planet_l[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_l[i]);} fprintf(resume, FMT_RESUME, planet_l[how_many_planet]);
                   fprintf(resume, "} //Initial mean longitudes of the planets.\n");
                   fprintf(resume, "#define body_varpi {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_v[i]);} fprintf(resume, "%.17g", planet_v[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_v[i]);} fprintf(resume, FMT_RESUME, planet_v[how_many_planet]);
                   fprintf(resume, "} //Initial longitudes of the periapses of the planets.\n");
                   #if _3D_bool
                   fprintf(resume, "\n#define body_inc {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_I[i]);} fprintf(resume, "%.17g", planet_I[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_I[i]);} fprintf(resume, FMT_RESUME, planet_I[how_many_planet]);
                   fprintf(resume, "} //Initial inclinations of the planets in radians.\n");
                   fprintf(resume, "#define body_Omeg {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", planet_O[i]);} fprintf(resume, "%.17g", planet_O[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", planet_O[i]);} fprintf(resume, FMT_RESUME, planet_O[how_many_planet]);
                   fprintf(resume, "} //Initial longitudes of the ascending node of the planets in radians.\n");
                   #endif
                   #if tides_bool
                   #if _3D_bool
                   fprintf(resume, "\n#define body_Omegx {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omx[i]);} fprintf(resume, "%.17g", Omx[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omx[i]);} fprintf(resume, FMT_RESUME, Omx[how_many_planet]);
                   fprintf(resume, "} //x-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   fprintf(resume, "#define body_Omegy {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omy[i]);} fprintf(resume, "%.17g", Omy[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omy[i]);} fprintf(resume, FMT_RESUME, Omy[how_many_planet]);
                   fprintf(resume, "} //y-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   fprintf(resume, "#define body_Omegz {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omz[i]);} fprintf(resume, "%.17g", Omz[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omz[i]);} fprintf(resume, FMT_RESUME, Omz[how_many_planet]);
                   fprintf(resume, "} //z-coordinate of the initial sideral rotation of the bodies, in radians/unit of time.\n");
                   #else
                   fprintf(resume, "\n#define body_Omega {");
-                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, "%.17g, ", Omg[i]);} fprintf(resume, "%.17g", Omg[how_many_planet]);
+                  for (i = 1; i < how_many_planet; i ++){fprintf(resume, FMT_RESUME ", ", Omg[i]);} fprintf(resume, FMT_RESUME, Omg[how_many_planet]);
                   fprintf(resume, "} //Initial sideral rotation of the planets, in radians/unit of time.\n");
                   #endif
                   #endif
@@ -1859,28 +1854,28 @@ void SABAH1064(typ tau, typ T, int output_step, typ * X_old){
                   yi  = X_cart[Nd*i - 2 - 2*_3D_bool];
                   #if _3D_bool
                   zi  = X_cart[Nd*i - 3];
-                  ri  = sqrt(xi*xi + yi*yi + zi*zi);
+                  ri  = SQRT(xi*xi + yi*yi + zi*zi);
                   #else
-                  ri  = sqrt(xi*xi + yi*yi);
+                  ri  = SQRT(xi*xi + yi*yi);
                   #endif
-                  RHi = ri*pow(masses[i]/(3.*m0), 1./3.);
+                  RHi = ri*POW(masses[i]/(3.*m0), (typ) 1./3.);
                   for (j = i + 1; j <= how_many_planet; j ++){
                         xj  = X_cart[Nd*j - 3 - 2*_3D_bool];
                         yj  = X_cart[Nd*j - 2 - 2*_3D_bool];
                         #if _3D_bool
                         zj  = X_cart[Nd*j - 3];
-                        rj  = sqrt(xj*xj + yj*yj + zj*zj);
+                        rj  = SQRT(xj*xj + yj*yj + zj*zj);
                         #else
-                        rj  = sqrt(xj*xj + yj*yj);
+                        rj  = SQRT(xj*xj + yj*yj);
                         #endif
-                        RHj = rj*pow(masses[j]/(3.*m0), 1./3.);
+                        RHj = rj*POW(masses[j]/(3.*m0), (typ) 1./3.);
                         dx  = xi - xj;
                         dy  = yi - yj;
                         #if _3D_bool
                         dz  = zi - zj;
-                        d   = sqrt(dx*dx + dy*dy + dz*dz);
+                        d   = SQRT(dx*dx + dy*dy + dz*dz);
                         #else
-                        d   = sqrt(dx*dx + dy*dy);
+                        d   = SQRT(dx*dx + dy*dy);
                         #endif
                         if (d < RHi + RHj){
                               printf("\nError: Planets %d and %d are in each other Hill sphere. Ending integration now.\n", i, j);
@@ -1920,14 +1915,14 @@ typ Hamiltonian(typ * X_cart){
             vxi = X_cart[Nd*i - 2];
             vyi = X_cart[Nd*i - 1];
             vzi = X_cart[Nd*i];
-            ri  = sqrt(xi*xi + yi*yi + zi*zi);
+            ri  = SQRT(xi*xi + yi*yi + zi*zi);
             vi2 = vxi*vxi + vyi*vyi + vzi*vzi;
             #else
             xi  = X_cart[Nd*i - 3];
             yi  = X_cart[Nd*i - 2];
             vxi = X_cart[Nd*i - 1];
             vyi = X_cart[Nd*i];
-            ri  = sqrt(xi*xi + yi*yi);
+            ri  = SQRT(xi*xi + yi*yi);
             vi2 = vxi*vxi + vyi*vyi;
             #endif
             HK += bti*vi2/2. - G*m0*mi/ri; //Taking into account factor m/beta in barycentric speeds
@@ -1941,14 +1936,14 @@ typ Hamiltonian(typ * X_cart){
                   vxj = X_cart[Nd*j - 2];
                   vyj = X_cart[Nd*j - 1];
                   vzj = X_cart[Nd*j];
-                  dij = sqrt((xi - xj)*(xi - xj) + (yi - yj)*(yi - yj) + (zi - zj)*(zi - zj));
+                  dij = SQRT((xi - xj)*(xi - xj) + (yi - yj)*(yi - yj) + (zi - zj)*(zi - zj));
                   vivj= vxi*vxj + vyi*vyj + vzi*vzj;
                   #else
                   xj  = X_cart[Nd*j - 3];
                   yj  = X_cart[Nd*j - 2];
                   vxj = X_cart[Nd*j - 1];
                   vyj = X_cart[Nd*j];
-                  dij = sqrt((xi - xj)*(xi - xj) + (yi - yj)*(yi - yj));
+                  dij = SQRT((xi - xj)*(xi - xj) + (yi - yj)*(yi - yj));
                   vivj= vxi*vxj + vyi*vyj;
                   #endif
                   HP += bti*btj*vivj/m0 - G*mi*mj/dij;
@@ -1989,23 +1984,23 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
       
       /******** Initializing coefficients (Laskar & Robutel, 2001, Table 1) ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.; c5 = 0.; c6 = 0.; d1 = 0.;  d2 = 0.;  d3 = 0.; d4 = 0.; d5 = 0.;
-      if      (n == 1){c1 = .5;                   d1 = 1.;}
-      else if (n == 2){c1 = .5 - sqrt(3.)/6.;     d1 = .5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = .5 - sqrt(15.)/10.;   d1 = 5./18.;               c2 = sqrt(15.)/10.;        d2 = 4./9.;}
-      else if (n == 4){c1 = .0694318442029737124; d1 = .1739274225687269287; c2 = .2605776340045981552; d2 = .3260725774312730713; c3 = .3399810435848562648;}
-      else if (n == 5){c1 = .0469100770306680036; d1 = .1184634425280945438; c2 = .1838552679164904509; d2 = .2393143352496832340; c3 = .2692346550528415455;
-                       d3 = 64./225.;}
-      else if (n == 6){c1 = .0337652428984239861; d1 = .0856622461895851725; c2 = .1356300638684437571; d2 = .1803807865240693038; c3 = .2112951001915338025;
-                       d3 = .2339569672863455237; c4 = .2386191860831969086;}
-      else if (n == 7){c1 = .0254460438286207377; d1 = .0647424830844348466; c2 = .1037883633716820423; d2 = .1398526957446383340; c3 = .1678430171109986365;
-                       d3 = .1909150252525594725; c4 = .2029225756886985835; d4 = 256./1225.;}
-      else if (n == 8){c1 = .0198550717512318842; d1 = .0506142681451881296; c2 = .0818116895419547460; d2 = .1111905172266872353; c3 = .1355670337486488769;
-                       d3 = .1568533229389436437; c4 = .1710488837103395904; d4 = .1813418916891809915; c5 = .1834346424956498049;}
-      else if (n == 9){c1 = .0159198802461869551; d1 = .0406371941807872060; c2 = .0660645660904951478; d2 = .0903240803474287020; c3 = .1113298373130226985;
-                       d3 = .1303053482014677312; c4 = .1445590046483907341; d4 = .1561735385200014200; c5 = .1621267117019044645; d5 = 16384./99225.;}
-      else if (n ==10){c1 = .0130467357414141400; d1 = .0333356721543440688; c2 = .0544215809140936047; d2 = .0747256745752902966; c3 = .0928268991949800522;
-                       d3 = .1095431812579910220; c4 = .1230070870848886077; d4 = .1346333596549981775; c5 = .1422605275738079900; d5 = .1477621123573764351;
-                       c6 = .1488743389816312109;}
+      if      (n == 1){c1 = SABAn_c1_1; d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2; d1 = SABAn_d1_2; c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3; d1 = SABAn_d1_3; c2 = SABAn_c2_3; d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4; d1 = SABAn_d1_4; c2 = SABAn_c2_4; d2 = SABAn_d2_4; c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5; d1 = SABAn_d1_5; c2 = SABAn_c2_5; d2 = SABAn_d2_5; c3 = SABAn_c3_5;
+                       d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6; d1 = SABAn_d1_6; c2 = SABAn_c2_6; d2 = SABAn_d2_6; c3 = SABAn_c3_6;
+                       d3 = SABAn_d3_6; c4 = SABAn_c4_6;}
+      else if (n == 7){c1 = SABAn_c1_7; d1 = SABAn_d1_7; c2 = SABAn_c2_7; d2 = SABAn_d2_7; c3 = SABAn_c3_7;
+                       d3 = SABAn_d3_7; c4 = SABAn_c4_7; d4 = SABAn_d4_7;}
+      else if (n == 8){c1 = SABAn_c1_8; d1 = SABAn_d1_8; c2 = SABAn_c2_8; d2 = SABAn_d2_8; c3 = SABAn_c3_8;
+                       d3 = SABAn_d3_8; c4 = SABAn_c4_8; d4 = SABAn_d4_8; c5 = SABAn_c5_8;}
+      else if (n == 9){c1 = SABAn_c1_9; d1 = SABAn_d1_9; c2 = SABAn_c2_9; d2 = SABAn_d2_9; c3 = SABAn_c3_9;
+                       d3 = SABAn_d3_9; c4 = SABAn_c4_9; d4 = SABAn_d4_9; c5 = SABAn_c5_9; d5 = SABAn_d5_9;}
+      else if (n ==10){c1 = SABAn_c1_10; d1 = SABAn_d1_10; c2 = SABAn_c2_10; d2 = SABAn_d2_10; c3 = SABAn_c3_10;
+                       d3 = SABAn_d3_10; c4 = SABAn_c4_10; d4 = SABAn_d4_10; c5 = SABAn_c5_10; d5 = SABAn_d5_10;
+                       c6 = SABAn_c6_10;}
       else{fprintf(stderr, "\nError: n must be between 1 and 10 in function FundamentalFrequency.\n");  abort();}
       
       /******** Initializing constant of Hanning filter ********/
@@ -2021,10 +2016,10 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
       for (i = 1; i <= how_many_planet; i ++){
             mu = G*(m0 + masses[i]);
             a  = X_old[Nd*i - 1]*X_old[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
+            e  = SQRT(1. - (1. - X_old[Nd*i]/X_old[Nd*i - 1])*(1. - X_old[Nd*i]/X_old[Nd*i - 1]));
             vp = -X_old[Nd*i - 2];
             M  =  X_old[Nd*i - 3] - vp;
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             lbdOld[i] = X_old[Nd*i - 3];
             #if _3D_bool
             I  = X_old[Nd*i - 5]; //X_old = (I, Omega, lbd, -vrp, Lbd, D) in 3D case
@@ -2041,7 +2036,7 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
       #endif
       
       /******** Integrating ********/ 
-      N_step  = (long int) ceil(T/tau);
+      N_step  = (long int) CEIL((double) T/(double) tau);
       N_step += N_step % 2 == 0 ? 0 : 1;
       tau     = T/ (typ) N_step;
       typ * lbd[how_many_planet + 1];
@@ -2214,7 +2209,7 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
                   /******** Newton-Raphson on d/dnj |<f(t), e^i*nj*t>|^2 where f(t) = exp(i*lbd_j(t)) ********/
                   if (Hanning_order){
                         delta = 1.; p = 0; nu = omega;
-                        while (delta > 1.e-11*fabs(omega)){
+                        while (delta > 1.e-11*FABS(omega)){
                               Re = 0.;  Im = 0.;  Ret = 0.;  Imt = 0.;  Rett = 0.;  Imtt = 0.;
                               /******** Computing relevant integrals with a Simpson method. A factor tau/(6*T) is ignored ********/
                               for (iter = -N_step + 2; iter <= N_step; iter += 2){
@@ -2224,11 +2219,11 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
                                     th0 = lbd[i][iter + N_step - 2] - lbdj0 - nu*t0;
                                     th1 = lbd[i][iter + N_step - 1] - lbdj0 - nu*t1;
                                     th2 = lbd[i][iter + N_step]     - lbdj0 - nu*t2;
-                                    cth0 = cos(th0);  cth1 = cos(th1);  cth2 = cos(th2);
-                                    sth0 = sin(th0);  sth1 = sin(th1);  sth2 = sin(th2);
-                                    H0 = Cp*fast_pow(1. + cos(M_PI*t0/T), Hanning_order);
-                                    H1 = Cp*fast_pow(1. + cos(M_PI*t1/T), Hanning_order);
-                                    H2 = Cp*fast_pow(1. + cos(M_PI*t2/T), Hanning_order);
+                                    cth0 = COS(th0);  cth1 = COS(th1);  cth2 = COS(th2);
+                                    sth0 = SIN(th0);  sth1 = SIN(th1);  sth2 = SIN(th2);
+                                    H0 = Cp*fast_pow(1. + COS(PI*t0/T), Hanning_order);
+                                    H1 = Cp*fast_pow(1. + COS(PI*t1/T), Hanning_order);
+                                    H2 = Cp*fast_pow(1. + COS(PI*t2/T), Hanning_order);
                                     Re   += H0*cth0 + 4.*H1*cth1 + H2*cth2;
                                     Im   += H0*sth0 + 4.*H1*sth1 + H2*sth2;
                                     Ret  += H0*t0*cth0 + 4.*H1*t1*cth1 + H2*t2*cth2;
@@ -2239,9 +2234,9 @@ void FundamentalFrequency(typ tau, typ T, typ * X_old, int n, int n_freq, typ fr
                               num = Re*Imt - Im*Ret;
                               denom = Ret*Ret + Imt*Imt - Re*Rett - Im*Imtt;
                               nu   -= num/denom;
-                              delta = fabs(num/denom);
+                              delta = FABS(num/denom);
                               p ++;
-                              if (p > 50 && delta > 1.e-11*fabs(omega)){
+                              if (p > 50 && delta > 1.e-11*FABS(omega)){
                                     fprintf(stderr, "\nWarning: Newton-Raphson method does not converge in function FundamentalFrequency. Frequency obtained by linear fit will not be refined.\n");
                                     delta = 1.e-50;
                                     nu    = omega;
@@ -2294,11 +2289,11 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
       int s_b = subchain[how_many_resonant], s_a = subchain[how_many_resonant - 1];
       n_b = G*G*m0*m0*m0*masses[s_b]*masses[s_b]*masses[s_b]/((m0 + masses[s_b])*X_old[4*s_b - 1]*X_old[4*s_b - 1]*X_old[4*s_b - 1]);
       if (how_many_resonant == 1){ //Lone co-orbitals.
-            Tfast_est = 2.*M_PI/n_b;
+            Tfast_est = 2.*PI/n_b;
       }
       else{
             n_a       = G*G*m0*m0*m0*masses[s_a]*masses[s_a]*masses[s_a]/((m0 + masses[s_a])*X_old[4*s_a - 1]*X_old[4*s_a - 1]*X_old[4*s_a - 1]);
-            Tfast_est = D*2.*M_PI/(n_a - n_b);
+            Tfast_est = D*2.*PI/(n_a - n_b);
       }
       if (how_many_dof){
             for (i = 1; i <= how_many_tracked; i ++){
@@ -2318,30 +2313,30 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
       
       /******** Initializing constants ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.;  d1 = 0.;  d2 = 0.;  d3 = 0.;
-      if      (n == 1){c1 = 0.5;                   d1 = 1.;}
-      else if (n == 2){c1 = 0.5 - sqrt(3.)/6.;     d1 = 0.5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = 0.5 - sqrt(15.)/10.;   d1 = 5./18.;                c2 = sqrt(15.)/10.;         d2 = 4./9.;}
-      else if (n == 4){c1 = 0.0694318442029737124; d1 = 0.1739274225687269287; c2 = 0.2605776340045981552; d2 = 0.3260725774312730713; c3 = 0.3399810435848562648;}
-      else if (n == 5){c1 = 0.0469100770306680036; d1 = 0.1184634425280945438; c2 = 0.1838552679164904509; d2 = 0.2393143352496832340; c3 = 0.2692346550528415455; d3 = 64./225.;}
-      else if (n == 6){c1 = 0.0337652428984239861; d1 = 0.0856622461895851725; c2 = 0.1356300638684437571; d2 = 0.1803807865240693038; c3 = 0.2112951001915338025;
-                       d3 = 0.2339569672863455237; c4 = 0.2386191860831969086;}
+      if      (n == 1){c1 = SABAn_c1_1; d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2; d1 = SABAn_d1_2; c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3; d1 = SABAn_d1_3; c2 = SABAn_c2_3; d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4; d1 = SABAn_d1_4; c2 = SABAn_c2_4; d2 = SABAn_d2_4; c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5; d1 = SABAn_d1_5; c2 = SABAn_c2_5; d2 = SABAn_d2_5; c3 = SABAn_c3_5; d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6; d1 = SABAn_d1_6; c2 = SABAn_c2_6; d2 = SABAn_d2_6; c3 = SABAn_c3_6;
+                       d3 = SABAn_d3_6; c4 = SABAn_c4_6;}
       else{fprintf(stderr, "\nError: n must be between 1 and 6 in function get_frequencies.\n");  abort();}
       
       /******** Initializing the cartesian coordinates ********/
       for (i = 1; i <= how_many_planet; i ++){
             mu = G*(m0 + masses[i]);
             a  = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+            e  = SQRT(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
             vp = -X_old[4*i - 2];
             M  =  X_old[4*i - 3] - vp;
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             ell2cart(a, e, 0., E, vp, 0., mu, X_cart + 4*i - 4);
             lbdOld[i] = X_old[4*i - 3];  gOld[i] = X_old[4*i - 2];
       }
       
       /******** Integrating ********/
       tau       /= 2.;
-      N_step     = (long int) ceil(T/tau);
+      N_step     = (long int) CEIL((double) T/(double) tau);
       N_step    += N_step % 2 == 0 ? 0 : 1;
       tau        = T/ (typ) N_step;
       typ * phi2 = (typ *)malloc((2*N_step + 1)*sizeof(typ));
@@ -2450,13 +2445,13 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
                   beta = m0*masses[i]/(m0 + masses[i]);
                   mu   = G*(m0 + masses[i]);
                   cart2ell(X_buff + 4*i - 4, alkhqp, mu);
-                  e    = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                  e    = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                   lbd  = continuousAngle(alkhqp[2],                  lbdOld[i]);
-                  g    = continuousAngle(-atan2(alkhqp[4], alkhqp[3]), gOld[i]);
+                  g    = continuousAngle(-ATAN2(alkhqp[4], alkhqp[3]), gOld[i]);
                   X_old[4*i - 3] = lbd;
                   X_old[4*i - 2] = g;
-                  X_old[4*i - 1] = beta*sqrt(mu*alkhqp[1]);
-                  X_old[4*i]     = X_old[4*i - 1]*(1. - sqrt(1. - e*e));
+                  X_old[4*i - 1] = beta*SQRT(mu*alkhqp[1]);
+                  X_old[4*i]     = X_old[4*i - 1]*(1. - SQRT(1. - e*e));
                   lbdOld[i]      = lbd;  gOld[i] = g;
             }
             old2new(X_old, X_new, X_uv);
@@ -2501,9 +2496,9 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
       
       
       /******** Checking that Tfast_est is good enough ********/
-      Tfast = D*2.*M_PI/nu_fast;
-      if (fabs(Tfast - Tfast_est)/fabs(Tfast) > .01){
-            fprintf(stderr, "\nWarning: Error on Tfast_est is %.8g%% in function get_frequencies. The tracked amplitudes could be wrong.\n", 100.*fabs(Tfast - Tfast_est)/fabs(Tfast));
+      Tfast = D*2.*PI/nu_fast;
+      if (FABS(Tfast - Tfast_est)/FABS(Tfast) > .01){
+            fprintf(stderr, "\nWarning: Error on Tfast_est is %.8g%% in function get_frequencies. The tracked amplitudes could be wrong.\n", (double) (100.*FABS(Tfast - Tfast_est)/FABS(Tfast)));
       }
       
       free(phi2); phi2 = NULL;
@@ -2516,7 +2511,7 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
                   if (max_global[i] - min_global[i] - amplitude_over_Tfast[i] > to_be_returned){
                         to_be_returned = max_global[i] - min_global[i] - amplitude_over_Tfast[i];
                   }
-                  if (max_global[i] - min_global[i] > 2*M_PI && max_global[i] - min_global[i] > to_be_returned){
+                  if (max_global[i] - min_global[i] > 2*PI && max_global[i] - min_global[i] > to_be_returned){
                         to_be_returned = max_global[i] - min_global[i];
                   }
             }
@@ -2524,7 +2519,7 @@ typ get_frequencies(typ tau, typ T, typ * X_old, int n){
       else{ //Only sigma angles
             typ amp_e;
             for (i = 1; i <= how_many_tracked; i ++){
-                  amp_e = (max_global[i] - min_global[i] - amplitude_over_Tfast[i])*sqrt(X_uv[tracked[i]]*X_uv[tracked[i]] + X_uv[tracked[i] + 2]*X_uv[tracked[i] + 2]);
+                  amp_e = (max_global[i] - min_global[i] - amplitude_over_Tfast[i])*SQRT(X_uv[tracked[i]]*X_uv[tracked[i]] + X_uv[tracked[i] + 2]*X_uv[tracked[i] + 2]);
                   if (amp_e > to_be_returned){
                         to_be_returned = amp_e;
                   }
@@ -2587,7 +2582,7 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
             X_buff[4*i - 3] = X_old[4*i - 3];  X_buff[4*i - 2] = X_old[4*i - 2];  X_buff[4*i - 1] = X_old[4*i - 1];  X_buff[4*i] = X_old[4*i];
       }
       typ to_be_returned = get_frequencies(tau, T, X_buff, n);
-      if (how_many_dof && to_be_returned > (friction ? 2.*M_PI : M_PI*dissipation_amp/180.)){ //Large amplitude or circulation of a 3-planet or co-orbital angle. No filtering on circulation
+      if (how_many_dof && to_be_returned > (friction ? 2.*PI : PI*dissipation_amp/180.)){ //Large amplitude or circulation of a 3-planet or co-orbital angle. No filtering on circulation
             if (!friction){
                   return to_be_returned; //LibrationCenterFind recalls with dissipation
             }
@@ -2597,9 +2592,9 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       
       /******** Choosing an integration time that is a multiple of the short period ********/
       tau    /= 2.;
-      Tfast   = D*2.*M_PI/nu_fast;
-      T       = Tfast*ceil(T/Tfast);
-      N_step  = (long int) ceil(T/tau);
+      Tfast   = D*2.*PI/nu_fast;
+      T       = Tfast*CEIL(T/Tfast);
+      N_step  = (long int) CEIL((double) T/(double) tau);
       N_step += N_step % 2 == 0 ? 0 : 1;
       tau = T/((typ) N_step);
       
@@ -2611,13 +2606,13 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       
       /******** Initializing constants ********/
       c1 = 0.;  c2 = 0.;  c3 = 0.;  c4 = 0.;  d1 = 0.;  d2 = 0.;  d3 = 0.;
-      if      (n == 1){c1 = 0.5;                   d1 = 1.;}
-      else if (n == 2){c1 = 0.5 - sqrt(3.)/6.;     d1 = 0.5;                   c2 = sqrt(3.)/3.;}
-      else if (n == 3){c1 = 0.5 - sqrt(15.)/10.;   d1 = 5./18.;                c2 = sqrt(15.)/10.;         d2 = 4./9.;}
-      else if (n == 4){c1 = 0.0694318442029737124; d1 = 0.1739274225687269287; c2 = 0.2605776340045981552; d2 = 0.3260725774312730713; c3 = 0.3399810435848562648;}
-      else if (n == 5){c1 = 0.0469100770306680036; d1 = 0.1184634425280945438; c2 = 0.1838552679164904509; d2 = 0.2393143352496832340; c3 = 0.2692346550528415455; d3 = 64./225.;}
-      else if (n == 6){c1 = 0.0337652428984239861; d1 = 0.0856622461895851725; c2 = 0.1356300638684437571; d2 = 0.1803807865240693038; c3 = 0.2112951001915338025;
-                       d3 = 0.2339569672863455237; c4 = 0.2386191860831969086;}
+      if      (n == 1){c1 = SABAn_c1_1; d1 = SABAn_d1_1;}
+      else if (n == 2){c1 = SABAn_c1_2; d1 = SABAn_d1_2; c2 = SABAn_c2_2;}
+      else if (n == 3){c1 = SABAn_c1_3; d1 = SABAn_d1_3; c2 = SABAn_c2_3; d2 = SABAn_d2_3;}
+      else if (n == 4){c1 = SABAn_c1_4; d1 = SABAn_d1_4; c2 = SABAn_c2_4; d2 = SABAn_d2_4; c3 = SABAn_c3_4;}
+      else if (n == 5){c1 = SABAn_c1_5; d1 = SABAn_d1_5; c2 = SABAn_c2_5; d2 = SABAn_d2_5; c3 = SABAn_c3_5; d3 = SABAn_d3_5;}
+      else if (n == 6){c1 = SABAn_c1_6; d1 = SABAn_d1_6; c2 = SABAn_c2_6; d2 = SABAn_d2_6; c3 = SABAn_c3_6;
+                       d3 = SABAn_d3_6; c4 = SABAn_c4_6;}
       else{fprintf(stderr, "\nError: n must be between 1 and 6 in function UnaveragedSABAn_NAFF.\n");  abort();}
       
       /******** Initializing constant of Hanning filter ********/
@@ -2631,11 +2626,11 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
       for (i = 1; i <= how_many_planet; i ++){
             mu = G*(m0 + masses[i]);
             a  = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            e  = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+            e  = SQRT(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
             vp = -X_old[4*i - 2];
             M  =  X_old[4*i - 3] - vp;
             //nu = mean2true(M, mu, a, e);
-            E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+            E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
             ell2cart(a, e, 0., E, vp, 0., mu, X_cart + 4*i - 4);
             lbdOld[i] = X_old[4*i - 3];  gOld[i] = X_old[4*i - 2];
       }
@@ -2745,29 +2740,29 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
                   beta = m0*masses[i]/(m0 + masses[i]);
                   mu   = G*(m0 + masses[i]);
                   cart2ell(X_buff + 4*i - 4, alkhqp, mu);
-                  e    = sqrt(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
+                  e    = SQRT(alkhqp[3]*alkhqp[3] + alkhqp[4]*alkhqp[4]);
                   lbd  = continuousAngle(alkhqp[2],                  lbdOld[i]);
-                  g    = continuousAngle(-atan2(alkhqp[4], alkhqp[3]), gOld[i]);
+                  g    = continuousAngle(-ATAN2(alkhqp[4], alkhqp[3]), gOld[i]);
                   X_old[4*i - 3] = lbd;
                   X_old[4*i - 2] = g;
-                  X_old[4*i - 1] = beta*sqrt(mu*alkhqp[1]);
-                  X_old[4*i]     = X_old[4*i - 1]*(1. - sqrt(1. - e*e));
+                  X_old[4*i - 1] = beta*SQRT(mu*alkhqp[1]);
+                  X_old[4*i]     = X_old[4*i - 1]*(1. - SQRT(1. - e*e));
                   lbdOld[i]      = lbd;  gOld[i] = g;
             }
             if (friction){ //Dissipative force on (Phi, phi) dof in case of circulation
                   old2new(X_old, X_new, X_uv_f);
                   for (i = 1; i <= how_many_dof; i ++){
-                        X_uv_f[4*dof[i] - 1] += 2.*M_PI/(3.*K[i]*T)*(X_uv_f[4*dof[i] - 3] - phiOld[i]);
+                        X_uv_f[4*dof[i] - 1] += 2.*PI/(3.*K[i]*T)*(X_uv_f[4*dof[i] - 3] - phiOld[i]);
                         phiOld[i] = X_uv_f[4*dof[i] - 3];
                   }
                   new2old(X_old, X_new, X_uv_f);
                   for (i = 1; i <= N; i ++){ //Updating X_cart. Only Lbd_j has changed
                         mu = G*(m0 + masses[i]);
                         a  = X_old[4*i - 1]*X_old[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-                        e  = sqrt(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
+                        e  = SQRT(1. - (1. - X_old[4*i]/X_old[4*i - 1])*(1. - X_old[4*i]/X_old[4*i - 1]));
                         vp = -X_old[4*i - 2];
                         M  =  X_old[4*i - 3] - vp;
-                        E  = mean2eccentric(M + vp, e*cos(vp), e*sin(vp)) - vp;
+                        E  = mean2eccentric(M + vp, e*COS(vp), e*SIN(vp)) - vp;
                         ell2cart(a, e, 0., E, vp, 0., mu, X_cart + 4*i - 4);
                         kepsaut(X_cart + 4*i - 4, mu, c1*tau); // Step exp(c1*tau*L_A) needed
                   }
@@ -2781,12 +2776,12 @@ typ UnaveragedSABAn_NAFF(typ tau, typ T, int Hanning_order, typ * X_uv, typ * X_
                   th0 = (typ) fmodl(nuL*((long double) tau*(long double) (iter - 2)), twopiL);
                   th1 = (typ) fmodl(nuL*((long double) tau*(long double) (iter - 1)), twopiL);
                   th2 = (typ) fmodl(nuL*((long double) tau*(long double)  iter     ), twopiL);
-                  H0 = Cp*fast_pow(1. + cos(M_PI*t0/T), Hanning_order);
-                  H1 = Cp*fast_pow(1. + cos(M_PI*t1/T), Hanning_order);
-                  H2 = Cp*fast_pow(1. + cos(M_PI*t2/T), Hanning_order);
+                  H0 = Cp*fast_pow(1. + COS(PI*t0/T), Hanning_order);
+                  H1 = Cp*fast_pow(1. + COS(PI*t1/T), Hanning_order);
+                  H2 = Cp*fast_pow(1. + COS(PI*t2/T), Hanning_order);
                   /******** Getting the amplitude of the fast terms ********/
                   for (j = 0; j <= how_many_harmonics; j ++){
-                        cj0 = cos((typ) j*th0);  cj1 = cos((typ) j*th1);  cj2 = cos((typ) j*th2);
+                        cj0 = COS((typ) j*th0);  cj1 = COS((typ) j*th1);  cj2 = COS((typ) j*th2);
                         for (i = 1; i <= N; i ++){
                               As[j*(1 + 4*N) + 4*i - 3] += tau*(H0*X_uv_0[4*i - 3]*cj0 + 4.*H1*X_uv_1[4*i - 3]*cj1 + H2*X_uv_2[4*i - 3]*cj2)/(6.*T);
                               As[j*(1 + 4*N) + 4*i - 2] += tau*(H0*X_uv_0[4*i - 2]*cj0 + 4.*H1*X_uv_1[4*i - 2]*cj1 + H2*X_uv_2[4*i - 2]*cj2)/(6.*T);
@@ -2829,12 +2824,12 @@ void Renormalization(typ * X_old){
       typ a1, Lbd_renorm;
 
       a1 = X_old[4*1 - 1]*X_old[4*1 - 1]*(m0 + masses[1])/(G*m0*m0*masses[1]*masses[1]);
-      Lbd_renorm = sqrt(a1);
+      Lbd_renorm = SQRT(a1);
       for (i = 1; i <= how_many_planet; i ++){
             X_old[4*i - 1] /= Lbd_renorm;
             X_old[4*i]     /= Lbd_renorm;
             X_old_t0[4*i - 1] /= Lbd_renorm;  X_new_t0[4*i - 1] /= Lbd_renorm;  X_uv_t0[4*i - 1] /= Lbd_renorm;
-            X_old_t0[4*i]     /= Lbd_renorm;  X_new_t0[4*i]     /= Lbd_renorm;  X_uv_t0[4*i]     /= sqrt(Lbd_renorm);  X_uv_t0[4*i - 2] /= sqrt(Lbd_renorm);
+            X_old_t0[4*i]     /= Lbd_renorm;  X_new_t0[4*i]     /= Lbd_renorm;  X_uv_t0[4*i]     /= SQRT(Lbd_renorm);  X_uv_t0[4*i - 2] /= SQRT(Lbd_renorm);
       }
 }
 
@@ -2851,7 +2846,7 @@ void get_averaged_n(typ * n){
       for (i = 1; i <= how_many_planet; i ++){
             mu_i = G*(m0 + masses[i]);
             a_i  = X_old[Nd*i - 1]*X_old[Nd*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-            n_i  = sqrt(mu_i/(a_i*a_i*a_i));
+            n_i  = SQRT(mu_i/(a_i*a_i*a_i));
             *(n + i) = n_i;
       }
 }
@@ -2870,12 +2865,12 @@ void get_n(typ * X_cart, typ * n){
             mu_i = G*(m0 + masses[i]);
             #if _3D_bool
             X = X_cart[6*i - 5]; Y = X_cart[6*i - 4]; Z = X_cart[6*i - 3]; vX = X_cart[6*i - 2]; vY = X_cart[6*i - 1]; vZ = X_cart[6*i];
-            a_i = sqrt(X*X + Y*Y + Z*Z)*mu_i/(2.*mu_i - sqrt(X*X + Y*Y + Z*Z)*(vX*vX + vY*vY + vZ*vZ));
+            a_i = SQRT(X*X + Y*Y + Z*Z)*mu_i/(2.*mu_i - SQRT(X*X + Y*Y + Z*Z)*(vX*vX + vY*vY + vZ*vZ));
             #else
             X = X_cart[4*i - 3]; Y = X_cart[4*i - 2]; vX = X_cart[4*i - 1]; vY = X_cart[4*i];
-            a_i = sqrt(X*X + Y*Y)*mu_i/(2.*mu_i - sqrt(X*X + Y*Y)*(vX*vX + vY*vY));
+            a_i = SQRT(X*X + Y*Y)*mu_i/(2.*mu_i - SQRT(X*X + Y*Y)*(vX*vX + vY*vY));
             #endif
-            n_i  = sqrt(mu_i/(a_i*a_i*a_i));
+            n_i  = SQRT(mu_i/(a_i*a_i*a_i));
             *(n + i) = n_i;
       }
 }
@@ -2941,7 +2936,7 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
       typ X_buff[4*how_many_planet + 1];
       typ xvXu  [4*how_many_planet + 1];
       typ n     [  how_many_planet + 1];
-      typ T_in = sqrt(4.*M_PI*M_PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
+      typ T_in = SQRT(4.*PI*PI/(G*m0)*a_nom[1]*a_nom[1]*a_nom[1]);
       
       if (Hf > 5 || Hf < 1){
             fprintf(stderr, "\nError: The order of the Hanning filter must be between 1 and 5 in function LibrationCenterFind.\n");
@@ -2966,10 +2961,10 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
       PointPrint(X_old, 0);
       iter = 0;  k_slow = 0;  k_div = 0;
       
-      while(180.*amplitude/M_PI > epsilon){
+      while(180.*amplitude/PI > epsilon){
             for (i = 1; i <= how_many_planet; i ++){
-                  X_old[4*i - 3] = fmod(X_old[4*i - 3], 2.*M_PI);
-                  X_old[4*i - 2] = fmod(X_old[4*i - 2], 2.*M_PI);
+                  X_old[4*i - 3] = FMOD(X_old[4*i - 3], 2.*PI);
+                  X_old[4*i - 2] = FMOD(X_old[4*i - 2], 2.*PI);
             }
             ignore = 0;
             T  = min(1000000.*T_in, T); //Capping T to about 10^6 inner periods
@@ -2979,33 +2974,35 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
             friction  = damped;
             amplitude = UnaveragedSABAn_NAFF(tau, T, Hf, xvXu, X_old, N, Hr, friction);
             if (!iter && !k_damp){ //Setting the amplitude of the first point. Used by LibrationCenterFollow
-                  amp = min(2.*M_PI, amplitude);
+                  amp = min(2.*PI, amplitude);
             }
-            if (amplitude > (friction ? 2.*M_PI : M_PI*dissipation_amp/180.) && how_many_dof){
+            if (amplitude > (friction ? 2.*PI : PI*dissipation_amp/180.) && how_many_dof){
                   if (k_damp == 16){
                         fprintf(stderr, "\nError: The amplitude of a 3-planet angle or co-orbital angle remains above %.8g° despite the dissipation. Aborting.\n", dissipation_amp);
                         abort();
                   }
                   if (!damped){ //X_old was left untouched by UnaveragedSABAn_NAFF
-                        printf("\nAmplitude = %.8g above %.8g or circulation. Restarting from the same point with dissipation on (Phi, phi) degrees of freedom.\n", 180.*amplitude/M_PI, dissipation_amp);
+                        printf("\nAmplitude = %.8g above %.8g or circulation. Restarting from the same point with dissipation on (Phi, phi) degrees of freedom.\n",
+                        (double) (180.*amplitude/PI), (double) dissipation_amp);
                   }
                   else{ //X_old is the end state of the damped integration
-                        printf("\nAmplitude = %.8g above %.8g or circulation. Continuing with dissipation from the end of the damped integration.\n", 180.*amplitude/M_PI, dissipation_amp);
+                        printf("\nAmplitude = %.8g above %.8g or circulation. Continuing with dissipation from the end of the damped integration.\n",
+                        (double) (180.*amplitude/PI), (double) dissipation_amp);
                   }
                   damped = 1;  k_damp ++;  ignore = 1;  unfiltered = 1;
             }
             else if (damped){ //Filtered iteration with dissipation, from input in libration. Output is kept
-                  if (amplitude < M_PI*dissipation_amp/180. && !unfiltered){
+                  if (amplitude < PI*dissipation_amp/180. && !unfiltered){
                         printf("\nAmplitude below %.8g with dissipation from a filtered point. Removing the dissipation.\n", dissipation_amp);
                         damped = 0;
                   }
             }
             else{
                   if (old_amplitude < 2.*amplitude && old_amplitude >= amplitude && k_slow < 8){ //Slow convergence
-                        T  *= sqrt(2.);
+                        T  *= SQRT(2.);
                         Hr += 10;
                         k_slow ++;
-                        printf("\nSlow convergence detected. Switching to T = %.16g and %d harmonics.\n", T, Hr);
+                        printf("\nSlow convergence detected. Switching to T = %.16g and %d harmonics.\n", (double) T, Hr);
                   }
                   if (old_amplitude < amplitude && k_div < 4){ //Small divergence
                         T  *= 2.;
@@ -3016,7 +3013,7 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
                               X_old[i] = X_buff[i]; //Undoing last iteration.
                         }
                         old_amplitude = 1.e300;
-                        printf("\nDivergence detected. Switching to T = %.16g and %d harmonics and undoing last iteration.\n", T, Hr);
+                        printf("\nDivergence detected. Switching to T = %.16g and %d harmonics and undoing last iteration.\n", (double) T, Hr);
                         }
             }
             if (!ignore){
@@ -3035,18 +3032,18 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
                   new2old(X_old, X_new, X_uv);
                   
                   printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_fast = nu_%d/%d = %.16g, nu_fast/nu_%d = %.16g\n",
-                  fast, fast, nu_fast, slow, slow, nu_reso, fast, (int) D, nu_fast/D, slow, nu_fast/D/nu_reso);
-                  printf("Largest amplitude due to slow terms in tracked angles = %.16g°\n", 180.*amplitude/M_PI);
+                  fast, fast, (double) nu_fast, slow, slow, (double) nu_reso, fast, (int) D, (double) (nu_fast/D), slow, (double) (nu_fast/D/nu_reso));
+                  printf("Largest amplitude due to slow terms in tracked angles = %.16g°\n", (double) (180.*amplitude/PI));
                   iter ++;
                   printf("\nThe new point is :\n");
                   PointPrint(X_old, iter);
                   get_averaged_n(n);
                   for (i = 1; i < how_many_planet; i ++){
-                        printf("n_%d/n_%d = %.8g", i, i + 1, n[i]/n[i + 1]);
+                        printf("n_%d/n_%d = %.8g", i, i + 1, (double) (n[i]/n[i + 1]));
                         if (i < how_many_planet - 1){printf(", ");} else{printf("\n");}
                   }
                   if (iter > 23){
-                        if (180.*amplitude/M_PI < 64.*epsilon){
+                        if (180.*amplitude/PI < 64.*epsilon){
                               fprintf(stderr, "\nWarning: Cannot converge further in function LibrationCenterFind. Stopping here and returning.\n");
                               amplitude = 1.e-300;
                         }
@@ -3062,8 +3059,8 @@ void LibrationCenterFind(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, typ
       }
       amplitude = get_frequencies(tau, T, X_buff, N); //To know the amplitude after the last iteration
       printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_fast = nu_%d/%d = %.16g, nu_fast/nu_%d = %.16g\n",
-      fast, fast, nu_fast, slow, slow, nu_reso, fast, (int) D, nu_fast/D, slow, nu_fast/D/nu_reso);
-      printf("Largest final amplitude due to slow terms in tracked angles = %.16g°\n", 180.*amplitude/M_PI);
+      fast, fast, (double) nu_fast, slow, slow, (double) nu_reso, fast, (int) D, (double) (nu_fast/D), slow, (double) (nu_fast/D/nu_reso));
+      printf("Largest final amplitude due to slow terms in tracked angles = %.16g°\n", (double) (180.*amplitude/PI));
 }
 
 
@@ -3110,13 +3107,13 @@ void LibrationCenterNAFF(typ * X_old, typ tau, typ T, int Hf, int N, int Hr){
       
       //Renormalization(X_old);
       printf("nu_%d = dphi_%d/dt = %.16g, nu_%d = dphi_%d/dt = %.16g, nu_fast = nu_%d/%d = %.16g, nu_fast/nu_%d = %.16g\n",
-      fast, fast, nu_fast, slow, slow, nu_reso, fast, (int) D, nu_fast/D, slow, nu_fast/D/nu_reso);
-      printf("Amplitude due to slow terms in the old point = %.16g°\n", 180.*amplitude/M_PI);
+      fast, fast, (double) nu_fast, slow, slow, (double) nu_reso, fast, (int) D, (double) (nu_fast/D), slow, (double) (nu_fast/D/nu_reso));
+      printf("Amplitude due to slow terms in the old point = %.16g°\n", (double) (180.*amplitude/PI));
       printf("\nThe new point is :\n");
       PointPrint(X_old, 1);
       get_averaged_n(n);
       for (i = 1; i < how_many_planet; i ++){
-            printf("n_%d/n_%d = %.8g", i, i + 1, n[i]/n[i + 1]);
+            printf("n_%d/n_%d = %.8g", i, i + 1, (double) (n[i]/n[i + 1]));
             if (i < how_many_planet - 1){printf(", ");} else{printf("\n");}
       }
 }
@@ -3188,7 +3185,7 @@ void LibrationCenterFollow(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, t
       while (continu){
             printf("\nIteration n° %d\n", j);
             if (nu_reso != 0. && nu_fast != 0.){
-                  T = max(T, fabs(20.*M_PI/nu_reso));
+                  T = max(T, FABS(20.*PI/nu_reso));
             }
             LibrationCenterFind(X_old, tau, T, Hf, N, Hr, epsilon);
             new2old(X_old_av, X_new_av, avgs);
@@ -3206,7 +3203,7 @@ void LibrationCenterFollow(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, t
             
             
             /******** Writing to file ********/
-            fprintf(file, "%.16g %.16g %.16g %.16g", nu_fast/D, nu_reso, X_uv[4*slow - 1], X_uv_av[4*slow - 1]);
+            fprintf(file, FMT16 " " FMT16 " " FMT16 " " FMT16, nu_fast/D, nu_reso, X_uv[4*slow - 1], X_uv_av[4*slow - 1]);
             for (i = 1; i <= how_many_planet; i ++){
                   if (j){
                         sig = continuousAngle(X_new[4*i - 2], sigOld[i]);
@@ -3216,11 +3213,11 @@ void LibrationCenterFollow(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, t
                         sig = X_new[4*i - 2];
                         sig_av = X_new_av[4*i - 2];
                   }
-                  e    = sqrt(1. - (1. - X_buf[4*i]/X_buf[4*i - 1])*(1. - X_buf[4*i]/X_buf[4*i - 1]));
+                  e    = SQRT(1. - (1. - X_buf[4*i]/X_buf[4*i - 1])*(1. - X_buf[4*i]/X_buf[4*i - 1]));
                   a    = X_buf[4*i - 1]*X_buf[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-                  e_av = sqrt(1. - (1. - X_old_av[4*i]/X_old_av[4*i - 1])*(1. - X_old_av[4*i]/X_old_av[4*i - 1]));
+                  e_av = SQRT(1. - (1. - X_old_av[4*i]/X_old_av[4*i - 1])*(1. - X_old_av[4*i]/X_old_av[4*i - 1]));
                   a_av = X_old_av[4*i - 1]*X_old_av[4*i - 1]*(m0 + masses[i])/(G*m0*m0*masses[i]*masses[i]);
-                  fprintf(file, " %.16g %.16g %.16g %.16g %.16g %.16g %.16g %.16g", a, e, X_uv[4*i - 3], sig, a_av, e_av, X_uv_av[4*i - 3], sig_av);
+                  fprintf(file, " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16 " " FMT16, a, e, X_uv[4*i - 3], sig, a_av, e_av, X_uv_av[4*i - 3], sig_av);
                   sigOld[i] = sig;
                   sigOld_av[i] = sig_av;
             }
@@ -3242,12 +3239,12 @@ void LibrationCenterFollow(typ * X_old, typ tau, typ T, int Hf, int N, int Hr, t
             else{
                   dG_old = dG;
                   dG    *= dnInJ/(nInJ - nInJ_old);
-                  if (amp*fabs(dG/dG_old) > M_PI*follow_amp/180.){
+                  if (amp*FABS(dG/dG_old) > PI*follow_amp/180.){
                         if (dG*dG_old > 0.){
-                              dG = dG_old*(M_PI*follow_amp/180.)/amp;
+                              dG = dG_old*(PI*follow_amp/180.)/amp;
                         }
                         else {
-                              dG = -dG_old*(M_PI*follow_amp/180.)/amp;
+                              dG = -dG_old*(PI*follow_amp/180.)/amp;
                         }
                   }
             }
@@ -3305,7 +3302,7 @@ void PeriodicOrbitFind(typ * X_old){
       /******** Obtaining the target frequency ratio ********/
       target_ratio = int2rat(1000.);
       targetDenom  = 1;
-      while (fabs(rat2real(target_ratio) - current_ratio) > 0.05){
+      while (FABS(rat2real(target_ratio) - current_ratio) > 0.05){
             target_ratio = real2rat(current_ratio, targetDenom);
             targetDenom ++;
       }
@@ -3326,21 +3323,21 @@ void PeriodicOrbitFind(typ * X_old){
                   dG /= 2.;
             }
             count = 0;
-            while (fabs(current_ratio - target) > toTarget[precision]){ //Obtaining a small precision
+            while (FABS(current_ratio - target) > toTarget[precision]){ //Obtaining a small precision
                   LibrationCenterFind(X_old, precision);
                   current_ratio = nu_fast/nu_reso;
-                  if (fabs(current_ratio - target) > fabs(old_ratio - target) && (current_ratio - target)*(old_ratio - target) > 0. && count){ //Going the wrong direction
+                  if (FABS(current_ratio - target) > FABS(old_ratio - target) && (current_ratio - target)*(old_ratio - target) > 0. && count){ //Going the wrong direction
                         dG *= -0.95;
                   }
                   else if ((current_ratio - target)*(old_ratio - target) < 0.){ //Went too far
                         t   = (target - old_ratio)/(current_ratio - old_ratio);
                         dG *= -(1. - t);
                   }
-                  else if (fabs(current_ratio - target)/fabs(old_ratio - target) > 0.9 && fabs(current_ratio - target)/fabs(old_ratio - target) < 1. && count){ //Going too slowly
+                  else if (FABS(current_ratio - target)/FABS(old_ratio - target) > 0.9 && FABS(current_ratio - target)/FABS(old_ratio - target) < 1. && count){ //Going too slowly
                         dG *= 1.2;
                   }
                   /******** Updating the total angular momentum ********/
-                  if (fabs(current_ratio - target) > toTarget[precision]){
+                  if (FABS(current_ratio - target) > toTarget[precision]){
                         X_uv    [4*slow - 1] += dG;
                         X_uv_t0 [4*slow - 1]  = X_uv [4*slow - 1];
                         X_new_t0[4*slow - 1]  = X_new[4*slow - 1];
@@ -3351,10 +3348,10 @@ void PeriodicOrbitFind(typ * X_old){
             }
       }
       /******** Numerically integrating the periodic orbit found ********/
-      T1 = min(target_ratio.numerator, target_ratio.denominator)*max(2.*M_PI/nu_fast, 2.*M_PI/nu_reso);
-      T2 = max(target_ratio.numerator, target_ratio.denominator)*min(2.*M_PI/nu_fast, 2.*M_PI/nu_reso);
-      T  = 0.5*(fabs(T1) + fabs(T2));
-      dt = T/(256.*round(T));
+      T1 = min(target_ratio.numerator, target_ratio.denominator)*max(2.*PI/nu_fast, 2.*PI/nu_reso);
+      T2 = max(target_ratio.numerator, target_ratio.denominator)*min(2.*PI/nu_fast, 2.*PI/nu_reso);
+      T  = 0.5*(FABS(T1) + FABS(T2));
+      dt = T/(256.*ROUND(T));
       SABAn(dt, 3.2*T, 1, X_old, 4);
 }
 #endif
